@@ -285,6 +285,7 @@
                 note_default: 'ไม่เจอรุ่นรถของคุณ? <a href="tel:+66811600060">โทรถามร้านได้เลย</a>',
                 note_pcd: (p) => `รุ่นนี้ใช้ล้อรูน็อต (PCD) <b>${p}</b> · ช่างจะเช็กรถให้อีกครั้งก่อนติดตั้ง`,
                 result_title: (car) => `ล้อที่ใส่กับ ${car} ได้`,
+                loading: 'กำลังโหลดรายการล้อ...',
                 result_sub: (n, p) => `เจอ ${n} แบบ ที่รูน็อต ${p} · กดที่ล้อเพื่อดูรายละเอียด`,
                 result_none: (p) => `ตอนนี้ยังไม่มีล้อรูน็อต ${p} ในหน้าเว็บ แต่ที่ร้านอาจมีของหรือสั่งให้ได้ โทรถามได้เลยครับ`,
                 show_title: 'ล้อมาใหม่ในร้าน', show_sub: 'กดชื่อล้อด้านล่าง หรือปุ่ม ก่อนหน้า / ถัดไป เพื่อดูวงอื่น',
@@ -310,6 +311,7 @@
                 note_default: 'Can\'t find your car? <a href="tel:+66811600060">Call the shop</a>',
                 note_pcd: (p) => `This model uses bolt pattern (PCD) <b>${p}</b> · we check your car again before fitting`,
                 result_title: (car) => `Wheels that fit the ${car}`,
+                loading: 'Loading the wheels...',
                 result_sub: (n, p) => `${n} found with bolt pattern ${p} · tap a wheel for details`,
                 result_none: (p) => `No ${p} wheels on the website right now, but the shop may have some or can order them. Give us a call.`,
                 show_title: 'New wheels in the shop', show_sub: 'Tap a wheel name below, or Previous / Next, to see another',
@@ -331,6 +333,7 @@
         let showList = [];    // wheels in the close-up
         let showIndex = 0;
         let lastSearch = null; // { brand, model, pcd } to redraw on language change
+        let wheelsLoaded = false; // a search made before the wheels arrive waits for them
 
         function renderStatic() {
             document.querySelectorAll('[data-t]').forEach(el => { const v = tt(el.dataset.t); if (typeof v === 'string') el.textContent = v; });
@@ -388,6 +391,13 @@
             const sec = document.getElementById('v2-results');
             sec.hidden = false;
             document.getElementById('v2-result-title').textContent = tt('result_title')(`${car.brand} ${car.model}`);
+            if (!wheelsLoaded) {
+                document.getElementById('v2-result-sub').textContent = tt('loading');
+                document.getElementById('v2-result-grid').hidden = true;
+                document.getElementById('v2-result-empty').hidden = true;
+                if (scroll) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
             document.getElementById('v2-result-sub').innerHTML = list.length
                 ? tt('result_sub')(list.length, `<span class="v2-pcd">${escapeHtml(pcd)}</span>`) : '';
             const grid = document.getElementById('v2-result-grid');
@@ -456,6 +466,8 @@
                 if (img && !catPhotos[p.category]) catPhotos[p.category] = img;
             }
             wheels = all.filter(p => p.category === 'wheels');
+            wheelsLoaded = true;
+            if (lastSearch) showResults(false);
             showList = wheels.filter(p => getProductImages(p).length).slice(0, 4);
             renderShow();
             renderCats();
