@@ -73,6 +73,7 @@
         .v2-pcd { display: inline-block; font: 600 20px 'Oswald', sans-serif; letter-spacing: .02em; color: #111; background: var(--gold); padding: 4px 12px; }
         .v2-empty { background: var(--steel); border: 1px solid var(--line); padding: 28px; display: grid; gap: 16px; justify-items: start; }
         .v2-empty p { margin: 0; font-size: 18px; line-height: 1.7; }
+        .v2-empty[hidden], .v2 [hidden] { display: none; }
 
         /* ---------- wheel close-up: one big wheel, its name, and labelled controls ---------- */
         .v2-show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; margin-top: 32px; }
@@ -139,7 +140,8 @@
             .v2-cat-text { left: 16px; right: 16px; bottom: 14px; }
             .v2-cat-text b { font-size: 22px; }
             .v2-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .v2-show-btns .btn-big { flex: 1 1 100%; }
+            .v2-show-btns .btn-big { flex: 1 1 calc(50% - 6px); }
+            .v2-show-btns .btn-gold { flex-basis: 100%; }
             .v2-why { grid-template-columns: 1fr; gap: 24px; }
             .v2-visit .btn-big { flex: 1 1 100%; }
         }
@@ -417,8 +419,13 @@
             size.innerHTML = p.size ? sizeBadgeHtml(p.size) : '';
             document.getElementById('v2-show-link').href = `/alloywheel?p=${p.id}`;
             document.getElementById('v2-show-photo').setAttribute('aria-label', img.alt);
-            document.getElementById('v2-tabs').innerHTML = showList.map((w, i) =>
-                `<button type="button" aria-pressed="${i === showIndex}" onclick="goShow(${i})">${escapeHtml([w.name, wheelLine(w)].filter(Boolean).join(' '))}</button>`).join('');
+            const tabName = w => [w.name, wheelLine(w)].filter(Boolean).join(' ');
+            const dupes = n => showList.filter(x => tabName(x) === n).length > 1;
+            document.getElementById('v2-tabs').innerHTML = showList.map((w, i) => {
+                const n = tabName(w);
+                const label = dupes(n) && w.color ? `${n} · ${w.color}` : n;
+                return `<button type="button" aria-pressed="${i === showIndex}" onclick="goShow(${i})">${escapeHtml(label)}</button>`;
+            }).join('');
         }
         function goShow(i) { showIndex = (i + showList.length) % showList.length; renderShow(); }
         function stepShow(d) { goShow(showIndex + d); }
@@ -431,7 +438,7 @@
         function renderCats() {
             document.getElementById('v2-cats').innerHTML = CATS.map(([c, href, key]) => `
                 <a class="v2-cat" href="${href}">
-                    ${catPhotos[c] ? `<img src="${escapeHtml(cdnThumb(catPhotos[c]))}" alt="" loading="lazy">` : ''}
+                    ${catPhotos[c] ? `<img src="${escapeHtml(cdnMedia(catPhotos[c]))}" alt="" loading="lazy">` : ''}
                     <span class="v2-cat-text"><b>${escapeHtml(t(key))}</b><span>${tt('view')}</span></span>
                 </a>`).join('');
         }
