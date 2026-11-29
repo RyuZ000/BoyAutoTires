@@ -102,7 +102,7 @@ function initPostsPage(type) {
         ${images.length ? `
         <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(postTitle(p))}" loading="lazy">
-          ${coverHintHtml(images.length)}
+          ${coverHintHtml(images.length, 'bottom')}
         </button>` : ''}
         <div class="post-content">
           <div class="post-meta">

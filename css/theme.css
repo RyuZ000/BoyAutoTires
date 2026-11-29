@@ -42,7 +42,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 /* ---------- square edges everywhere (switches, dots and avatars stay round) ---------- */
 .btn, .header-cta, .contact-btn, .cat-chip, .filter-toggle, .shop-toolbar, .shop-filters, .shop-search input,
 .price-range input, .product-card, .product-size-badge, .product-img-count, .pf-card, .pf-badges span,
-.contact-card, .contact-map iframe, .blog-card, .blog-article, .blog-cta, .blog-cta-btns a, .blog-photos button,
+.contact-card, .contact-map iframe, .blog-card, .blog-article, .blog-cta, .blog-cta-btns a,
 .blog-empty, .post-card, .post-until, .about-intro img, .about-visit-card, .why-card, .why-icon, .menu-tile,
 .menu-tile-icon, .menu-toggle, .nav-dropdown-menu, .main-nav a, .nav-dropdown-btn, .lang-switch, .staff-btn,
 .store-badge, .menu-soon small, .lb-media, .cat-card, .gallery video, .gallery img, .cta-band,
@@ -116,7 +116,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 /* ---------- promotions / blog ---------- */
 .post-card, .blog-card, .blog-article, .blog-empty { background: var(--panel); border-color: var(--line); }
 .blog-card:hover { transform: none; border-color: var(--gold); }
-.post-cover, .blog-card-img, .blog-photos button { background: #000; }
+.post-cover, .blog-card-img { background: #000; }
 .post-until { background: rgba(245,197,24,.1); border-color: rgba(245,197,24,.4); }
 .post-text, .blog-card-body p, .about-intro p { color: #d4d4da; }
 .blog-cta { background: var(--gold); color: var(--on-gold); }
@@ -304,7 +304,6 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
 .blog-card-img > span .ico { width: 40px; height: 40px; color: var(--muted); }
 .product-img-count, .pf-badges span { display: inline-flex; align-items: center; gap: 4px; }
 .product-img-count .ico, .pf-badges span .ico { width: 14px; height: 14px; }
-.post-photos-hint .ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; }
 .product-noimg span { line-height: 0; }
 .product-noimg span .ico { width: 34px; height: 34px; }
 /* service checklists: a gold line check instead of the green ✅ emoji */

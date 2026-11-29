@@ -388,9 +388,11 @@ function initFilteredProductPage(category, defaultSort, { getOptions, matches })
 
 // "Click or tap to enlarge · N photos" label in the middle of a big photo (.post-cover).
 // Used on product pages, blog articles and promotion cards instead of a thumbnail strip.
-function coverHintHtml(count) {
+// where = 'bottom' puts it near the bottom edge (promotion flyers often have the price in the middle)
+function coverHintHtml(count, where) {
   const more = count > 1 ? ` · ${count} ${t('photos_unit')}` : '';
-  return `<span class="post-cover-hint">${icon('camera')}<span>${t('cover_hint')}${more}</span></span>`;
+  const cls = where === 'bottom' ? 'post-cover-hint post-cover-hint-bottom' : 'post-cover-hint';
+  return `<span class="${cls}">${icon('camera')}<span>${t('cover_hint')}${more}</span></span>`;
 }
 
 /* ---------------- Lightbox (full-screen viewer) ---------------- */

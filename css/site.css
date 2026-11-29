@@ -773,6 +773,7 @@ body.menu-open .float-contact { display: none; }
     pointer-events: none;
     transition: opacity .2s;
 }
+.post-cover-hint-bottom { top: auto; bottom: 12px; transform: translateX(-50%); }
 @media (hover: hover) { .post-cover:hover .post-cover-hint { opacity: .35; } }
 @media (max-width: 480px) { .post-cover-hint { font-size: 13px; padding: 8px 12px; } }
 /* very narrow phones: let the label wrap inside its pill instead of spilling out */
@@ -789,7 +790,6 @@ body.menu-open .float-contact { display: none; }
 }
 .post-content h2 { margin: 10px 0 10px; font-size: clamp(20px, 3vw, 26px); line-height: 1.35; overflow-wrap: anywhere; }
 .post-text { margin: 0; color: #cfdcf3; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
-.post-photos-hint { display: block; margin-top: 14px; color: var(--muted); font-size: 13px; }
 @media (max-width: 480px) {
     .posts-list { margin-top: 24px; gap: 20px; }
     .post-content { padding: 16px 16px 20px; }
@@ -830,9 +830,6 @@ body.menu-open .float-contact { display: none; }
 .blog-back:hover { text-decoration: underline; }
 .blog-article { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
 .blog-article h1 { margin: 10px 0 14px; font-size: clamp(24px, 4vw, 32px); line-height: 1.35; overflow-wrap: anywhere; }
-.blog-photos { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.blog-photos button { padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #070d1c; cursor: zoom-in; aspect-ratio: 1; }
-.blog-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .blog-cta {
     margin-top: 28px; padding: 24px; border-radius: 18px;
     background: linear-gradient(120deg, #0b3d91 0%, #1f5fcf 60%, #2f7cff 100%);
@@ -846,7 +843,6 @@ body.menu-open .float-contact { display: none; }
 .blog-cta-line { background: #06c755; color: #fff; }
 @media (max-width: 480px) {
     .blog-grid { margin-top: 24px; gap: 18px; }
-    .blog-photos { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .blog-cta { padding: 20px 16px; }
 }
 

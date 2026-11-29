@@ -21,7 +21,7 @@ body { background: #07080b; }
 
 /* square edges on cards, buttons, inputs and panels (round dots/avatars stay round) */
 .about-intro img, .about-visit-card, .blog-article, .blog-card, .blog-cta, .blog-cta-btns a,
-.blog-empty, .blog-photos button, .cat-chip, .contact-btn, .contact-card, .contact-map iframe,
+.blog-empty, .cat-chip, .contact-btn, .contact-card, .contact-map iframe,
 .filter-toggle, .header-cta, .nav-dropdown-menu, .pf-card, .post-card,
 .price-range input, .shop-filters, .shop-search input, .shop-toolbar, .why-card, .why-icon,
 .product-card, .product-size-badge, .lb-media {
