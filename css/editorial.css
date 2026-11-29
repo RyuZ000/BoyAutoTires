@@ -37,29 +37,8 @@ body { background: #07080b; }
 .site-header { background: rgba(7,8,11,.92); border-bottom-color: rgba(255,255,255,.08); }
 .topbar { background: #040507; border-bottom-color: rgba(255,255,255,.06); }
 
-/* ---------- page heading: huge English word behind the Thai title ---------- */
+/* ---------- page heading ---------- */
 .page-hero { padding: 72px 0 56px; border-bottom-color: rgba(255,255,255,.08); }
-.page-hero .container::before {
-    display: block;
-    font-family: 'Unbounded', sans-serif;
-    font-weight: 900;
-    font-size: clamp(44px, 10vw, 128px);
-    line-height: .9;
-    letter-spacing: -0.02em;
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgba(255,255,255,.4);
-    margin-bottom: 14px;
-}
-body[data-page="wheels"] .page-hero .container::before { content: 'WHEELS'; }
-body[data-page="tires"] .page-hero .container::before { content: 'TIRES'; }
-body[data-page="shock"] .page-hero .container::before { content: 'SHOCKS'; }
-body[data-page="brake"] .page-hero .container::before { content: 'BRAKES'; }
-body[data-page="other"] .page-hero .container::before { content: 'PARTS'; }
-body[data-page="portfolio"] .page-hero .container::before { content: 'OUR WORK'; }
-body[data-page="promo"] .page-hero .container::before { content: 'PROMO'; }
-body[data-page="about"] .page-hero .container::before { content: 'ABOUT'; }
-body[data-page="blog"] .page-hero .container::before { content: 'BLOG'; }
-body[data-page="contact"] .page-hero .container::before { content: 'CONTACT'; }
 .breadcrumb {
     font-family: 'Space Mono', 'Prompt', monospace;
     font-size: 12px;
@@ -69,25 +48,6 @@ body[data-page="contact"] .page-hero .container::before { content: 'CONTACT'; }
 .breadcrumb a { color: var(--gold); }
 .page-hero .page-title { font-size: clamp(30px, 5vw, 52px); }
 
-/* ---------- scrolling word strip (home) ---------- */
-.marquee {
-    overflow: hidden;
-    border-top: 1px solid rgba(255,255,255,.08);
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    background: #07080b;
-}
-.marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
-.marquee span {
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    letter-spacing: .2em;
-    color: #8a90a0;
-    padding: 16px 26px;
-    white-space: nowrap;
-}
-.marquee span::after { content: '◆'; color: var(--gold); margin-left: 52px; font-size: 9px; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 
 /* small mono accents */
 .cat-chip { font-weight: 600; }

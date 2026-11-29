@@ -303,8 +303,6 @@
         .hero-content { padding-bottom: 72px; }
         .hero-brand { margin: 0 0 18px; }
         .hero-brand .disp { display: block; font-size: clamp(40px, 9vw, 120px); color: #fff; }
-        .hero-brand .serif { display: block; font-size: clamp(30px, 5.5vw, 68px); color: var(--gold); margin: 4px 0 2px; }
-        .hero-brand .ghost { display: block; font-size: clamp(40px, 9vw, 120px); color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.55); }
         .hero h1 { font-size: clamp(20px, 2.6vw, 28px); font-weight: 600; margin-bottom: 8px; }
         .hero-kicker { letter-spacing: 2px; font-size: 13px; }
         .btn { border-radius: 0; }
@@ -333,8 +331,7 @@
           <div class="hero-main">
             <div class="hero-brand" aria-hidden="true">
                 <span class="disp">BOY AUTO</span>
-                <span class="serif">Wheels, Tires &amp; Suspension</span>
-                <span class="disp ghost">TIRES</span>
+                <span class="disp hero-brand-gold">TIRES</span>
             </div>
             <span class="hero-kicker" data-i18n="hero_kicker">ล้อแม็ก · ยาง · โช้คอัพ · เบรก</span>
             <h1 data-i18n="hero_title">ศูนย์รวมช่วงล่างครบวงจร</h1>
@@ -362,14 +359,14 @@
         <div class="hero-dots" id="hero-dots"></div>
     </section>
 
-    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>ALLOY WHEELS</span><span>TIRES</span><span>SHOCK ABSORBERS</span><span>BRAKES</span><span>LOWERING SPRINGS</span><span>WHEEL ALIGNMENT</span><span>EV WHEELS</span><span>BANG YAI · NONTHABURI</span><span>ALLOY WHEELS</span><span>TIRES</span><span>SHOCK ABSORBERS</span><span>BRAKES</span><span>LOWERING SPRINGS</span><span>WHEEL ALIGNMENT</span><span>EV WHEELS</span><span>BANG YAI · NONTHABURI</span></div></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>ALLOY WHEELS</span><span>TIRES</span><span>SHOCK ABSORBERS</span><span>BRAKES</span><span>LOWERING SPRINGS</span><span>WHEEL ALIGNMENT</span><span>EV WHEELS</span><span>BANG YAI · NONTHABURI</span></div></div>
 
     <main class="container">
         <!-- Categories -->
         <section class="section">
             <div class="section-head">
                 <div>
-                    <span class="sec-label" aria-hidden="true">— 01 / Categories</span><h2 data-i18n="section_categories">หมวดหมู่สินค้า</h2>
+                    <h2 data-i18n="section_categories">หมวดหมู่สินค้า</h2>
                     <p data-i18n="section_categories_sub">เลือกดูสินค้าตามหมวดที่ต้องการ</p>
                 </div>
             </div>
@@ -400,7 +397,7 @@
         <!-- Latest products from Supabase -->
         <section class="section" id="latest-section">
             <div class="section-head">
-                <div><span class="sec-label" aria-hidden="true">— 02 / New Arrivals</span><h2 data-i18n="section_latest">สินค้ามาใหม่</h2></div>
+                <div><h2 data-i18n="section_latest">สินค้ามาใหม่</h2></div>
             </div>
             <div class="products-grid" id="latest-grid"></div>
         </section>
@@ -408,7 +405,7 @@
         <!-- Why us -->
         <section class="section">
             <div class="section-head wrap">
-                <div><span class="sec-label" aria-hidden="true">— 03 / Why Us</span><h2 data-i18n="section_why">ทำไมต้อง BoyAutoTires</h2></div>
+                <div><h2 data-i18n="section_why">ทำไมต้อง BoyAutoTires</h2></div>
                 <a href="https://www.google.com/maps/search/?api=1&query=BoyAutoTires" target="_blank" rel="noopener" class="reviews-link"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg><span data-i18n="reviews_link">ดูรีวิวจากลูกค้าบน Google →</span></a>
             </div>
             <div class="why-split">
@@ -428,7 +425,7 @@
         <!-- Gallery -->
         <section class="section">
             <div class="section-head">
-                <div><span class="sec-label" aria-hidden="true">— 04 / Our Work</span><h2 data-i18n="section_gallery">ผลงานของเรา</h2></div>
+                <div><h2 data-i18n="section_gallery">ผลงานของเรา</h2></div>
                 <a href="/portfolio" data-i18n="gallery_view_all">ดูผลงานทั้งหมด →</a>
             </div>
             <!-- filled from portfolio_items by loadGallery(); these files are the fallback -->
@@ -445,7 +442,7 @@
         <!-- Contact CTA -->
         <section class="cta-band">
             <div>
-                <span class="sec-label" aria-hidden="true">— 05 / Contact</span><h2 data-i18n="cta_band_title">สนใจสินค้าหรือต้องการสอบถาม?</h2>
+                <h2 data-i18n="cta_band_title">สนใจสินค้าหรือต้องการสอบถาม?</h2>
                 <p data-i18n="cta_band_sub">ทักมาได้เลย ทีมงานยินดีให้คำแนะนำ</p>
             </div>
             <div class="hero-actions">
