@@ -173,16 +173,15 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 .hero-finder .hero-search button { background: var(--gold); color: var(--on-gold); padding: 12px; font-weight: 700; }
 .hero-finder .hero-search button:hover { background: var(--gold-hi); }
 
-/* word strip: a still gold band (it used to scroll forever) */
+/* scrolling strip: gold band (the owner likes it moving) */
 .marquee { background: var(--gold); border: 0; }
 .marquee span { font-family: var(--f-disp); font-weight: 700; font-size: 18px; letter-spacing: .06em; color: var(--on-gold); padding: 14px 24px; }
-.marquee span::after { content: none; }
+.marquee span { white-space: nowrap; }
+.marquee span::after { content: '/'; color: var(--on-gold); opacity: .45; margin-left: 48px; font-size: 18px; }
 .marquee { overflow: hidden; }
-.marquee-track { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 32px; padding: 0 16px; }
-@media (max-width: 760px) {
-    .marquee span { font-size: 14px; padding: 6px 0; }
-    .marquee-track { column-gap: 20px; padding: 10px 16px; }
-}
+.marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 
 .section { padding: 88px 0 0; }
 .section-head { margin-bottom: 28px; }
