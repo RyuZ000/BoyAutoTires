@@ -102,7 +102,7 @@ function renderProductCards(data, gridId, options = {}) {
           ? `<div class="product-img-btn">${imgInner}</div>`
           : `<button type="button" class="product-img-btn" onclick="openLightbox('${p.id}')">${imgInner}</button>`}
       <div class="product-body">
-        ${p.size ? `<span class="product-size-badge">${escapeHtml(p.size)}</span>` : ''}
+        ${p.size ? `<span class="product-size-badge">${sizeBadgeHtml(p.size)}</span>` : ''}
         <h3>${escapeHtml(p.name)}</h3>
         ${wheelLine(p) ? `<p class="product-model">${escapeHtml(wheelLine(p))}</p>` : ''}
         ${p.color ? `<p class="product-color">${escapeHtml(t('field_color'))}: ${escapeHtml(p.color)}</p>` : ''}
@@ -265,6 +265,11 @@ function initProductPage(category, defaultSort, options = {}) {
   return { render };
 }
 
+// size text for the badge: may break after "/" (long wheel PCD lists) instead of overflowing the card
+function sizeBadgeHtml(size) {
+  return escapeHtml(size).replace(/\//g, '/<wbr>');
+}
+
 /* ---------------- Product page (/tires?p=<id>) ---------------- */
 // Same layout as a blog article: back link, big photo (with a "tap to enlarge · N photos" hint
 // on it; the viewer shows the rest), details,
@@ -300,7 +305,7 @@ function renderProductDetail(p, all) {
           ${coverHintHtml(images.length)}
         </button>` : `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`}
         <div class="post-content">
-          ${p.size ? `<span class="product-size-badge">${escapeHtml(p.size)}</span>` : ''}
+          ${p.size ? `<span class="product-size-badge">${sizeBadgeHtml(p.size)}</span>` : ''}
           <h1>${escapeHtml(p.name)}</h1>
           ${wheelLine(p) ? `<p class="product-model">${escapeHtml(wheelLine(p))}</p>` : ''}
           ${p.color ? `<p class="product-color">${escapeHtml(t('field_color'))}: ${escapeHtml(p.color)}</p>` : ''}

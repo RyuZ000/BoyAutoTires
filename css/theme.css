@@ -340,3 +340,9 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
     .header-cta { padding: 8px 10px; gap: 6px; font-size: 14px; }
     .logo { font-size: 19px; }
 }
+/* size badge: wraps (after "/") when a long wheel size doesn't fit the card */
+.product-size-badge { white-space: normal; max-width: 100%; overflow-wrap: anywhere; }
+/* 320px phones: FIND MY TIRE category buttons in two rows so "Shock Absorbers" fits */
+@media (max-width: 359px) {
+    .hero-finder .hero-search-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
