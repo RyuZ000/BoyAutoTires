@@ -508,7 +508,7 @@
                     </div>
                 </div>
                 <label class="field-label" for="f-pcd" data-i18n="field_pcd">PCD</label>
-                <input class="field" type="text" id="f-pcd" placeholder="5H108/5H114.3" oninput="updateWheelPreview(true)">
+                <input class="field" type="text" id="f-pcd" placeholder="5H108/5H114.3" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="fixPcdInput(this, event); updateWheelPreview(true)">
                 <span class="field-hint" data-i18n="pcd_hint">ใส่ได้หลายค่า คั่นด้วย / เช่น 5H108/5H114.3</span>
                 <span class="field-hint wheel-size-preview"><span data-i18n="wheel_preview">ป้ายไซส์ที่ลูกค้าเห็น:</span> <b id="wheel-preview">-</b></span>
                 <span class="field-hint wheel-size-old" id="wheel-size-old" hidden></span>
@@ -1597,6 +1597,16 @@
             et: document.getElementById('f-et').value,
             pcd: document.getElementById('f-pcd').value,
         });
+    }
+    // PCD box while typing: h / x -> capital H, and after the first digit of each pattern
+    // ("5" or ".../6") the H is added for you, so typing 5 108 gives 5H108.
+    // Deleting is left alone, so a removed H doesn't jump back.
+    function fixPcdInput(el, e) {
+        let v = el.value.toUpperCase().replace(/[X×*]/g, 'H').replace(/\s*H+\s*/g, 'H').replace(/\s*\/\s*/g, '/');
+        v = v.replace(/(^|\/)(\d)(?=\d)/g, '$1$2H');                  // "5108" -> "5H108"
+        const typing = !e || !e.inputType || e.inputType.startsWith('insert');
+        if (typing && /(^|\/)\d$/.test(v)) v += 'H';                    // "5" -> "5H"
+        if (v !== el.value) el.value = v;
     }
     function updateWheelPreview(fromInput) {
         if (fromInput) wheelSizeTouched = true;
