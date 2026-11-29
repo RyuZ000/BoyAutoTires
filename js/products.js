@@ -336,15 +336,23 @@ function renderProductDetail(p, all) {
 // The page needs the sidebar markup: #filter-options, #price-min, #price-max,
 // #filter-clear, #filter-toggle, #shop-filters (see shock.html).
 // getOptions(products) -> [{ value, label, count }]; matches(product, value) -> bool
-function initFilteredProductPage(category, defaultSort, { getOptions, matches }) {
+// groups (optional): more radio lists under the first one, in #filter-groups, e.g. the wheel
+// rim / width / ET / PCD. Each is { id, titleKey, values: p => [value], label?: v => text, sort?: (a, b) => n }.
+// Only values some product really has are listed; a product must match every chosen value.
+function initFilteredProductPage(category, defaultSort, { getOptions, matches, groups = [] }) {
   const optionsEl = document.getElementById('filter-options');
+  const groupsEl = document.getElementById('filter-groups');
   const priceMin = document.getElementById('price-min');
   const priceMax = document.getElementById('price-max');
   let selected = '';
   let products = [];
+  const chosen = {}; // group id -> value ('' = all)
 
   function filter(p) {
     if (selected && !matches(p, selected)) return false;
+    for (const g of groups) {
+      if (chosen[g.id] && !g.values(p).includes(chosen[g.id])) return false;
+    }
     const min = priceMin.value === '' ? null : Number(priceMin.value);
     const max = priceMax.value === '' ? null : Number(priceMax.value);
     if (min === null && max === null) return true;
@@ -352,13 +360,27 @@ function initFilteredProductPage(category, defaultSort, { getOptions, matches })
     return (min === null || p.price >= min) && (max === null || p.price <= max);
   }
 
+  const radio = (name, o, isOn) => `<label class="filter-option">
+        <input type="radio" name="${name}" value="${escapeHtml(o.value)}" ${isOn ? 'checked' : ''}>
+        <span>${escapeHtml(o.label)}</span><span class="filter-count">${o.count}</span>
+      </label>`;
+
   function renderOptions() {
     const options = [{ value: '', label: t('filter_all'), count: products.length }, ...getOptions(products)];
     if (!options.some(o => o.value === selected)) selected = '';
-    optionsEl.innerHTML = options.map(o => `<label class="filter-option">
-        <input type="radio" name="filter-option" value="${escapeHtml(o.value)}" ${o.value === selected ? 'checked' : ''}>
-        <span>${escapeHtml(o.label)}</span><span class="filter-count">${o.count}</span>
-      </label>`).join('');
+    optionsEl.innerHTML = options.map(o => radio('filter-option', o, o.value === selected)).join('');
+    if (!groupsEl) return;
+    groupsEl.innerHTML = groups.map(g => {
+      const counts = new Map();
+      for (const p of products) for (const v of new Set(g.values(p))) counts.set(v, (counts.get(v) || 0) + 1);
+      const values = [...counts.keys()].sort(g.sort || ((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true })));
+      if (!values.includes(chosen[g.id])) chosen[g.id] = '';
+      if (!values.length) return '';
+      const opts = [{ value: '', label: t('filter_all'), count: products.length },
+        ...values.map(v => ({ value: v, label: g.label ? g.label(v) : v, count: counts.get(v) }))];
+      return `<div class="filter-group"><h3>${escapeHtml(t(g.titleKey))}</h3>
+        ${opts.map(o => radio('fg-' + g.id, o, o.value === chosen[g.id])).join('')}</div>`;
+    }).join('');
   }
 
   const page = initProductPage(category, defaultSort, {
@@ -368,10 +390,15 @@ function initFilteredProductPage(category, defaultSort, { getOptions, matches })
   });
 
   optionsEl.addEventListener('change', e => { selected = e.target.value; page.render(); });
+  if (groupsEl) groupsEl.addEventListener('change', e => {
+    chosen[e.target.name.slice(3)] = e.target.value; // name is "fg-<id>"
+    page.render();
+  });
   priceMin.addEventListener('input', () => page.render());
   priceMax.addEventListener('input', () => page.render());
   document.getElementById('filter-clear').onclick = () => {
     selected = '';
+    for (const id in chosen) chosen[id] = '';
     priceMin.value = '';
     priceMax.value = '';
     renderOptions();

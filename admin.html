@@ -303,6 +303,9 @@
     .drawer-foot .btns { display: flex; gap: 10px; }
     .drawer-foot .btns .btn { flex: 1; }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .wheel-size-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
+    .wheel-size-preview b { color: var(--text); font-weight: 600; }
+    .wheel-size-old { color: #ffb86b; }
     @media (max-width: 480px) {
         .field-row { grid-template-columns: 1fr; }
         .drawer-head, .drawer-body, .drawer-foot { padding-left: 16px; padding-right: 16px; }
@@ -475,7 +478,7 @@
             <span class="field-hint" id="wheel-text-hint" data-i18n="wheel_text_hint" hidden></span>
 
             <div class="field-row">
-                <div>
+                <div id="size-wrap">
                     <label class="field-label" for="f-size" data-i18n="field_size">ไซส์</label>
                     <input class="field" type="text" id="f-size">
                 </div>
@@ -483,6 +486,28 @@
                     <label class="field-label" for="f-price" data-i18n="field_price">ราคา (บาท)</label>
                     <input class="field" type="number" id="f-price" min="0" inputmode="numeric" data-i18n-placeholder="price_placeholder">
                 </div>
+            </div>
+
+            <div id="wheel-size-fields" hidden>
+                <div class="wheel-size-grid">
+                    <div>
+                        <label class="field-label" for="f-rim" data-i18n="field_rim">ขอบ</label>
+                        <input class="field" type="text" id="f-rim" inputmode="numeric" placeholder="18" oninput="updateWheelPreview(true)">
+                    </div>
+                    <div>
+                        <label class="field-label" for="f-width" data-i18n="field_width">ความกว้าง</label>
+                        <input class="field" type="text" id="f-width" inputmode="decimal" placeholder="8.5" oninput="updateWheelPreview(true)">
+                    </div>
+                    <div>
+                        <label class="field-label" for="f-et" data-i18n="field_et">ET</label>
+                        <input class="field" type="text" id="f-et" placeholder="+35" oninput="updateWheelPreview(true)">
+                    </div>
+                </div>
+                <label class="field-label" for="f-pcd" data-i18n="field_pcd">PCD</label>
+                <input class="field" type="text" id="f-pcd" placeholder="5H108/5H114.3" oninput="updateWheelPreview(true)">
+                <span class="field-hint" data-i18n="pcd_hint">ใส่ได้หลายค่า คั่นด้วย / เช่น 5H108/5H114.3</span>
+                <span class="field-hint wheel-size-preview"><span data-i18n="wheel_preview">ป้ายไซส์ที่ลูกค้าเห็น:</span> <b id="wheel-preview">-</b></span>
+                <span class="field-hint wheel-size-old" id="wheel-size-old" hidden></span>
             </div>
 
             <div id="model-field">
@@ -667,6 +692,7 @@
 <script src="js/portfolio.js"></script>
 <script src="js/image-compress.js"></script>
 <script src="js/posts.js"></script>
+<script src="js/wheel-size.js"></script>
 <script>
     const CATEGORIES = [
         { cat: 'tires',  key: 'tab_tires',  icon: icon('tire') },
@@ -1504,6 +1530,17 @@
         document.getElementById('edit-id').value = editing ? p.id : '';
         document.getElementById('f-name').value = editing ? p.name || '' : '';
         document.getElementById('f-size').value = editing ? p.size || '' : '';
+        // wheels: split the saved size ("18x8.5 ET+35 5H108") into the four boxes
+        const ws = parseWheelSize(editing ? p.size : '');
+        document.getElementById('f-rim').value = ws.rim;
+        document.getElementById('f-width').value = ws.width;
+        document.getElementById('f-et').value = ws.et;
+        document.getElementById('f-pcd').value = ws.pcd.join('/');
+        // if part of the old text can't be split, keep the old text on save unless a size box is edited
+        wheelSizeOld = editing && !ws.ok ? p.size : '';
+        wheelSizeTouched = false;
+        updateWheelOldNote();
+        updateWheelPreview();
         document.getElementById('f-desc').value = editing ? p.description || '' : '';
         document.getElementById('f-desc-en').value = editing ? p.description_en || '' : '';
         document.getElementById('prod-translate-status').textContent = '';
@@ -1534,6 +1571,9 @@
         // wheels: the product name is the brand, plus a separate Model
         const isWheels = currentCategory === 'wheels';
         document.getElementById('model-field').hidden = !isWheels;
+        document.getElementById('wheel-size-fields').hidden = !isWheels;
+        document.getElementById('size-wrap').hidden = isWheels;
+        updateWheelOldNote();
         document.getElementById('wheel-text-hint').hidden = !isWheels;
         const nameLabel = document.getElementById('f-name-label');
         nameLabel.setAttribute('data-i18n', isWheels ? 'field_brand' : 'field_name');
@@ -1542,6 +1582,28 @@
         nameInput.setAttribute('data-i18n-placeholder', isWheels ? 'placeholder_brand' : 'placeholder_name');
         nameInput.placeholder = t(nameInput.getAttribute('data-i18n-placeholder'));
         document.getElementById('drawer-close').setAttribute('aria-label', t('btn_cancel'));
+    }
+
+    let wheelSizeOld = '';      // saved size text that could not be split into the boxes
+    let wheelSizeTouched = false; // a rim / width / ET / PCD box was edited
+    function updateWheelOldNote() {
+        const el = document.getElementById('wheel-size-old');
+        el.hidden = !wheelSizeOld;
+        el.textContent = wheelSizeOld ? `${t('wheel_size_old')} ${wheelSizeOld}` : '';
+    }
+    // wheels: the four size boxes -> "18x8.5 ET+35 5H108/5H114.3"
+    function wheelSizeFromForm() {
+        return formatWheelSize({
+            rim: document.getElementById('f-rim').value,
+            width: document.getElementById('f-width').value,
+            et: document.getElementById('f-et').value,
+            pcd: document.getElementById('f-pcd').value,
+        });
+    }
+    function updateWheelPreview(fromInput) {
+        if (fromInput) wheelSizeTouched = true;
+        document.getElementById('wheel-preview').textContent =
+            (wheelSizeOld && !wheelSizeTouched ? wheelSizeOld : wheelSizeFromForm()) || '-';
     }
 
     function openDrawer() {
@@ -1573,7 +1635,9 @@
 
         const id = document.getElementById('edit-id').value;
         const name = document.getElementById('f-name').value.trim();
-        const size = document.getElementById('f-size').value.trim();
+        const size = currentCategory === 'wheels'
+            ? (wheelSizeOld && !wheelSizeTouched ? wheelSizeOld : wheelSizeFromForm())
+            : document.getElementById('f-size').value.trim();
         const description = document.getElementById('f-desc').value.trim();
         const priceRaw = document.getElementById('f-price').value;
         const in_stock = document.getElementById('f-instock').checked;
