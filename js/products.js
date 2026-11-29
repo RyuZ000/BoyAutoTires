@@ -297,7 +297,7 @@ function renderProductDetail(p, all) {
         ${images.length ? `
         <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(title)}">
-          <span class="post-cover-hint">${icon('camera')}<span>${t('cover_hint')}${images.length > 1 ? ` · ${images.length} ${t('photos_unit')}` : ''}</span></span>
+          ${coverHintHtml(images.length)}
         </button>` : `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`}
         <div class="post-content">
           ${p.size ? `<span class="product-size-badge">${escapeHtml(p.size)}</span>` : ''}
@@ -384,6 +384,13 @@ function initFilteredProductPage(category, defaultSort, { getOptions, matches })
     toggle.setAttribute('aria-expanded', open);
   };
   renderOptions();
+}
+
+// "Click or tap to enlarge · N photos" label in the middle of a big photo (.post-cover).
+// Used on product pages, blog articles and promotion cards instead of a thumbnail strip.
+function coverHintHtml(count) {
+  const more = count > 1 ? ` · ${count} ${t('photos_unit')}` : '';
+  return `<span class="post-cover-hint">${icon('camera')}<span>${t('cover_hint')}${more}</span></span>`;
 }
 
 /* ---------------- Lightbox (full-screen viewer) ---------------- */

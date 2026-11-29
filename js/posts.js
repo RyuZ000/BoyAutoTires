@@ -42,7 +42,7 @@ function blogCardHtml(p) {
       </a>`;
 }
 
-// Blog article page (/blog?a=<id>): back link, cover, full text, every photo, contact buttons
+// Blog article page (/blog?a=<id>): back link, cover (tap to see every photo), full text, contact buttons
 function blogArticleHtml(p) {
   const images = p.image_urls || [];
   galleryData[p.id] = { name: postTitle(p), images };
@@ -52,16 +52,12 @@ function blogArticleHtml(p) {
         ${images.length ? `
         <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(postTitle(p))}">
+          ${coverHintHtml(images.length)}
         </button>` : ''}
         <div class="post-content">
           <div class="post-meta"><time>${formatPostDate(p.created_at)}</time></div>
           <h1>${escapeHtml(postTitle(p))}</h1>
           ${postBody(p) ? `<p class="post-text">${escapeHtml(postBody(p))}</p>` : ''}
-          ${images.length ? `
-          <div class="blog-photos">
-            ${images.map((src, i) => `<button type="button" onclick="openLightbox('${p.id}', ${i})"><img src="${escapeHtml(cdnThumb(src))}" alt="" loading="lazy"></button>`).join('')}
-          </div>
-          <span class="post-photos-hint">${icon('camera')}${t('blog_photos_hint')}</span>` : ''}
         </div>
       </article>
       <div class="blog-cta">
@@ -106,7 +102,7 @@ function initPostsPage(type) {
         ${images.length ? `
         <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(postTitle(p))}" loading="lazy">
-          ${images.length > 1 ? `<span class="product-img-count">${icon('camera')}${images.length}</span>` : ''}
+          ${coverHintHtml(images.length)}
         </button>` : ''}
         <div class="post-content">
           <div class="post-meta">
@@ -115,7 +111,6 @@ function initPostsPage(type) {
           </div>
           <h2>${escapeHtml(postTitle(p))}</h2>
           ${postBody(p) ? `<p class="post-text">${escapeHtml(postBody(p))}</p>` : ''}
-          ${images.length > 1 ? `<span class="post-photos-hint">${icon('camera')}${t('post_photos_hint').replace('{n}', images.length)}</span>` : ''}
         </div>
       </article>`;
     }).join('');
