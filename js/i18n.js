@@ -596,8 +596,12 @@ const translations = {
     }
 };
 
+// Some phone browsers (Facebook / LINE in-app, Safari with cookies blocked, private mode)
+// throw on any localStorage access. Fall back to memory so the page still translates.
+let memoryLang = null;
 function getLang() {
-    return localStorage.getItem('site_lang') || 'th';
+    try { return localStorage.getItem('site_lang') || memoryLang || 'th'; }
+    catch (e) { return memoryLang || 'th'; }
 }
 
 function t(key) {
@@ -629,7 +633,8 @@ function applyTranslations() {
 }
 
 function setLanguage(lang) {
-    localStorage.setItem('site_lang', lang);
+    memoryLang = lang;
+    try { localStorage.setItem('site_lang', lang); } catch (e) { /* storage blocked */ }
     applyTranslations();
     if (typeof onLanguageChange === 'function') onLanguageChange(lang);
 }
