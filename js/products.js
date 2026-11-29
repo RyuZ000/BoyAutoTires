@@ -266,7 +266,8 @@ function initProductPage(category, defaultSort, options = {}) {
 }
 
 /* ---------------- Product page (/tires?p=<id>) ---------------- */
-// Same layout as a blog article: back link, big photo, details, every photo,
+// Same layout as a blog article: back link, big photo (with a "tap to enlarge · N photos" hint
+// on it; the viewer shows the rest), details,
 // call / LINE buttons, then a few other products from the same category.
 function renderProductDetail(p, all) {
   const nav = SITE_NAV.find(n => n.page === p.category);
@@ -296,6 +297,7 @@ function renderProductDetail(p, all) {
         ${images.length ? `
         <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(title)}">
+          <span class="post-cover-hint">${icon('camera')}<span>${t('blog_photos_hint')}${images.length > 1 ? ` · ${images.length} ${t('photos_unit')}` : ''}</span></span>
         </button>` : `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`}
         <div class="post-content">
           ${p.size ? `<span class="product-size-badge">${escapeHtml(p.size)}</span>` : ''}
@@ -309,11 +311,6 @@ function renderProductDetail(p, all) {
             <span class="product-stock ${p.in_stock ? '' : 'stock-out'}">${p.in_stock ? t('in_stock') : t('out_of_stock')}</span>
           </div>
           ${productDesc(p) ? `<p class="post-text">${escapeHtml(productDesc(p))}</p>` : ''}
-          ${images.length ? `
-          <div class="blog-photos">
-            ${images.map((src, i) => `<button type="button" onclick="openLightbox('${p.id}', ${i})"><img src="${escapeHtml(cdnThumb(src))}" alt="" loading="lazy"></button>`).join('')}
-          </div>
-          <span class="post-photos-hint">${icon('camera')}${t('blog_photos_hint')}</span>` : ''}
         </div>
       </article>
       <div class="blog-cta">
