@@ -333,3 +333,9 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
 .meta span .ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
 .post-until { display: inline-flex; align-items: center; gap: 6px; }
 .post-until .ico { width: 14px; height: 14px; }
+
+/* very narrow phones (320px): header call button and logo a bit smaller so nothing sticks out on the right */
+@media (max-width: 359px) {
+    .header-cta { padding: 8px 10px; gap: 6px; font-size: 14px; }
+    .logo { font-size: 19px; }
+}

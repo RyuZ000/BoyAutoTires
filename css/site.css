@@ -759,6 +759,7 @@ body.menu-open .float-contact { display: none; }
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    width: max-content;
     max-width: calc(100% - 32px);
     padding: 9px 16px;
     border-radius: 999px;
