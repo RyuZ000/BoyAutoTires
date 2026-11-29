@@ -604,7 +604,8 @@ const translations = {
 // throw on any localStorage access. Fall back to memory so the page still translates.
 let memoryLang = null;
 function getLang() {
-    try { return localStorage.getItem('site_lang') || memoryLang || 'th'; }
+    if (memoryLang) return memoryLang; // the language picked on this page wins, even if saving it failed
+    try { return localStorage.getItem('site_lang') || 'th'; }
     catch (e) { return memoryLang || 'th'; }
 }
 

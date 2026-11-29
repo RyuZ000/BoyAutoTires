@@ -772,8 +772,10 @@ body.menu-open .float-contact { display: none; }
     pointer-events: none;
     transition: opacity .2s;
 }
-.post-cover:hover .post-cover-hint { opacity: .35; }
+@media (hover: hover) { .post-cover:hover .post-cover-hint { opacity: .35; } }
 @media (max-width: 480px) { .post-cover-hint { font-size: 13px; padding: 8px 12px; } }
+/* very narrow phones: let the label wrap inside its pill instead of spilling out */
+@media (max-width: 359px) { .post-cover-hint { white-space: normal; border-radius: 16px; } }
 .post-content { padding: 20px 24px 24px; }
 .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--muted); font-size: 14px; }
 .post-until {
