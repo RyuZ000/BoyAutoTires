@@ -763,8 +763,9 @@ body.menu-open .float-contact { display: none; }
     max-width: calc(100% - 32px);
     padding: 9px 16px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    white-space: nowrap;
     color: #fff;
     font-size: 14px;
     line-height: 1.35;

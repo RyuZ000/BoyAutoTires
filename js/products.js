@@ -297,7 +297,7 @@ function renderProductDetail(p, all) {
         ${images.length ? `
         <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(title)}">
-          <span class="post-cover-hint">${icon('camera')}<span>${t('blog_photos_hint')}${images.length > 1 ? ` · ${images.length} ${t('photos_unit')}` : ''}</span></span>
+          <span class="post-cover-hint">${icon('camera')}<span>${t('cover_hint')}${images.length > 1 ? ` · ${images.length} ${t('photos_unit')}` : ''}</span></span>
         </button>` : `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`}
         <div class="post-content">
           ${p.size ? `<span class="product-size-badge">${escapeHtml(p.size)}</span>` : ''}
