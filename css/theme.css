@@ -38,6 +38,8 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 }
 .sec-label { font-size: 13px; margin-bottom: 8px; }
 .breadcrumb a { color: var(--gold); }
+/* breadcrumb is Thai most of the time: no wide letter-spacing, normal body font */
+.breadcrumb { font-family: var(--f-body, 'Prompt'), sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0; text-transform: none; }
 
 /* ---------- square edges everywhere (switches, dots and avatars stay round) ---------- */
 .btn, .header-cta, .contact-btn, .cat-chip, .filter-toggle, .shop-toolbar, .shop-filters, .shop-search input,
