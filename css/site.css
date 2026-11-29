@@ -470,7 +470,12 @@ body[data-page="brake"] .page-hero {
     font-weight: 600;
     cursor: pointer;
 }
-.filter-toggle::before { content: '⚙ '; }
+.filter-toggle::before {
+    content: ''; display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 @media (max-width: 860px) {
     .shop-layout { grid-template-columns: minmax(0, 1fr); }
     .filter-toggle { display: inline-block; }

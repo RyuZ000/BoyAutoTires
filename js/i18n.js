@@ -231,7 +231,7 @@ const translations = {
         search_no_results: "ไม่พบสินค้าที่ตรงกับคำค้นหา",
 
         admin_badge: "ระบบหลังร้าน",
-        admin_view_site: "ดูหน้าเว็บ ↗",
+        admin_view_site: "ดูหน้าเว็บ ↗︎",
         login_title: "เข้าสู่ระบบพนักงาน",
         login_sub: "สำหรับเพิ่ม แก้ไข และลบสินค้าบนหน้าเว็บ",
         login_loading: "กำลังเข้าสู่ระบบ...",
@@ -537,7 +537,7 @@ const translations = {
         search_no_results: "No products match your search",
 
         admin_badge: "Back office",
-        admin_view_site: "View site ↗",
+        admin_view_site: "View site ↗︎",
         login_title: "Staff login",
         login_sub: "Add, edit and remove products on the website",
         login_loading: "Logging in...",
