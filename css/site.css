@@ -430,7 +430,8 @@ body[data-page="brake"] .page-hero {
     max-height: calc(100vh - 110px);
     max-height: calc(100dvh - 110px);
     overflow-y: auto;
-    overscroll-behavior: contain;
+    /* no overscroll-behavior: contain here: at the top of the page the box starts lower than its
+       sticky spot, so once the list reaches its end the page must keep scrolling to reveal the rest */
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
