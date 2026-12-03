@@ -425,6 +425,15 @@ body[data-page="brake"] .page-hero {
 .shop-filters {
     position: sticky;
     top: 90px;
+    /* when the filter list is taller than the screen (iPad landscape), it scrolls on its own
+       instead of waiting for the product list to reach the bottom */
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
     padding: 18px;
     background: var(--panel);
     border: 1px solid var(--line);
@@ -482,7 +491,7 @@ body[data-page="brake"] .page-hero {
 @media (max-width: 860px) {
     .shop-layout { grid-template-columns: minmax(0, 1fr); }
     .filter-toggle { display: inline-block; }
-    .shop-filters { display: none; position: static; }
+    .shop-filters { display: none; position: static; max-height: none; overflow: visible; }
     .shop-filters.open { display: block; }
 }
 
