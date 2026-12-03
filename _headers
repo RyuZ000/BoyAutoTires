@@ -7,3 +7,16 @@
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /Video*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Security headers on every page (2026-12-03):
+# - other websites may not show this site inside a frame (stops "click-jacking" tricks on the admin page);
+#   frames from boyautotires.com itself still work
+# - browsers always use HTTPS, never guess file types, send only the domain name to other sites,
+#   and pages may not use the camera, microphone or location
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
