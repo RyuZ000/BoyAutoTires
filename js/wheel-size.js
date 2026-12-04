@@ -22,11 +22,11 @@ function normWidth(raw) {
   return Number.isFinite(n) && n > 0 ? n.toFixed(1) : '';
 }
 
-// "35" -> "+35", "+35" -> "+35", "-10" -> "-10", "0" -> "0"
+// "35" -> "+35", "+35" -> "+35", "-10" -> "-10", "0" -> "0", "36.5" / "36,5" -> "+36.5", "40.50" -> "+40.5"
 function normEt(raw) {
-  const s = String(raw || '').replace(/^\s*ET\s*/i, '').trim();
-  if (!/^[+-]?\d+$/.test(s)) return '';
-  const n = parseInt(s, 10);
+  const s = String(raw || '').replace(/^\s*ET\s*/i, '').trim().replace(',', '.');
+  if (!/^[+-]?\d+(?:\.\d+)?$/.test(s)) return '';
+  const n = Number(s);
   return n > 0 ? `+${n}` : String(n);
 }
 
@@ -52,7 +52,7 @@ function parseWheelSize(size) {
     out.width = normWidth(width[1]);
     rest = rest.slice(width[0].length);
   }
-  const et = rest.match(/ET\s*([+-]?\d+)/i);
+  const et = rest.match(/ET\s*([+-]?\d+(?:[.,]\d+)?)/i);
   if (et) {
     out.et = normEt(et[1]);
     rest = rest.replace(et[0], ' ');
