@@ -982,6 +982,7 @@
     }
 
     function removePostImage(index) {
+        if (!confirm(t('image_confirm_remove'))) return;
         const [removed] = postFormImages.splice(index, 1);
         if (removed && removed.preview) URL.revokeObjectURL(removed.preview);
         renderPostForm();
@@ -1250,6 +1251,7 @@
     }
 
     function removePortfolioFormItem(index) {
+        if (!confirm(t('image_confirm_remove'))) return;
         const [removed] = pfFormItems.splice(index, 1);
         if (removed && removed.preview) URL.revokeObjectURL(removed.preview);
         renderPortfolioForm();
@@ -1721,6 +1723,7 @@
     }
 
     function removeImage(index) {
+        if (!confirm(t('image_confirm_remove'))) return;
         const [removed] = formImages.splice(index, 1);
         if (removed && removed.preview) URL.revokeObjectURL(removed.preview);
         renderImageGrid();
