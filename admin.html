@@ -476,6 +476,13 @@
             <label class="field-label" for="f-name"><span id="f-name-label" data-i18n="field_name">ชื่อสินค้า</span> <span class="req">*</span></label>
             <input class="field" type="text" id="f-name" data-i18n-placeholder="placeholder_name">
 
+            <!-- tires: brand in the name box above, the tire's model here (saved in the model column) -->
+            <div id="tire-model-field" hidden>
+                <label class="field-label" for="f-tire-model" data-i18n="field_tire_model">รุ่น</label>
+                <input class="field" type="text" id="f-tire-model" data-i18n-placeholder="placeholder_tire_model" autocomplete="off">
+                <span class="field-hint" data-i18n="tire_text_hint">แบรนด์ / รุ่น เปลี่ยนเป็นตัวพิมพ์ใหญ่ให้เอง</span>
+            </div>
+
             <div id="model-field">
                 <div class="field-row">
                     <div>
@@ -1550,6 +1557,13 @@
         document.getElementById('f-price').value = editing ? p.price ?? '' : '';
         document.getElementById('f-vehicle').value = editing ? p.vehicle_type || '' : '';
         document.getElementById('f-model').value = editing ? p.model || '' : '';
+        document.getElementById('f-tire-model').value = editing ? p.model || '' : '';
+        // older tires have the whole name in one box ("TOYO OPENCOUNTRY H/T2"): split it into brand + model
+        if (editing && p.category === 'tires' && !p.model) {
+            const [brand, ...rest] = (p.name || '').trim().split(/\s+/);
+            document.getElementById('f-name').value = brand || '';
+            document.getElementById('f-tire-model').value = rest.join(' ');
+        }
         document.getElementById('f-series').value = editing ? p.series || '' : '';
         document.getElementById('f-color').value = editing ? p.color || '' : '';
         document.getElementById('f-instock').checked = editing ? !!p.in_stock : true;
@@ -1574,15 +1588,18 @@
         // wheels: the product name is the brand, plus a separate Model
         const isWheels = currentCategory === 'wheels';
         document.getElementById('model-field').hidden = !isWheels;
+        const isTires = currentCategory === 'tires';
+        document.getElementById('tire-model-field').hidden = !isTires;
         document.getElementById('wheel-size-fields').hidden = !isWheels;
         document.getElementById('size-wrap').hidden = isWheels;
         document.getElementById('tire-size-hint').hidden = currentCategory !== 'tires';
         updateWheelOldNote();
         const nameLabel = document.getElementById('f-name-label');
-        nameLabel.setAttribute('data-i18n', isWheels ? 'field_brand' : 'field_name');
+        nameLabel.setAttribute('data-i18n', isWheels || isTires ? 'field_brand' : 'field_name');
         nameLabel.textContent = t(nameLabel.getAttribute('data-i18n'));
         const nameInput = document.getElementById('f-name');
-        nameInput.setAttribute('data-i18n-placeholder', isWheels ? 'placeholder_brand' : 'placeholder_name');
+        nameInput.setAttribute('data-i18n-placeholder',
+            isWheels ? 'placeholder_brand' : isTires ? 'placeholder_tire_brand' : 'placeholder_name');
         nameInput.placeholder = t(nameInput.getAttribute('data-i18n-placeholder'));
         document.getElementById('drawer-close').setAttribute('aria-label', t('btn_cancel'));
     }
@@ -1634,15 +1651,15 @@
             el.setSelectionRange(pos, pos);
         }
     }
-    // tires: the product name is kept in capital letters
-    document.getElementById('f-name').addEventListener('input', e => {
+    // tires: brand and model are kept in capital letters
+    ['f-name', 'f-tire-model'].forEach(id => document.getElementById(id).addEventListener('input', e => {
         if (currentCategory !== 'tires') return;
         const el = e.target, up = el.value.toUpperCase();
         if (up === el.value) return;
         const caret = el.selectionStart;
         el.value = up;
         el.setSelectionRange(caret, caret);
-    });
+    }));
     function updateWheelPreview(fromInput) {
         if (fromInput) wheelSizeTouched = true;
         document.getElementById('wheel-preview').textContent =
@@ -1725,6 +1742,10 @@
                 payload.model = document.getElementById('f-model').value.trim() || null;
                 payload.series = document.getElementById('f-series').value.trim() || null;
                 payload.color = document.getElementById('f-color').value.trim() || null;
+            }
+            // tires: name = brand, model = the tire's model (e.g. TOYO + OPENCOUNTRY H/T2)
+            if (currentCategory === 'tires') {
+                payload.model = document.getElementById('f-tire-model').value.trim().toUpperCase() || null;
             }
 
             const { error } = id
