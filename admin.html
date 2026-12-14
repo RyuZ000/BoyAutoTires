@@ -229,6 +229,16 @@
         padding: 1px 9px; border-radius: 999px;
     }
     .price { color: var(--gold); font-weight: 700; }
+    .ev-badge {
+        display: inline-flex; align-items: center; gap: 4px;
+        background: rgba(52, 211, 153, 0.12);
+        border: 1px solid rgba(52, 211, 153, 0.4);
+        color: #6ee7b7;
+        font-size: 12px; font-weight: 700;
+        padding: 1px 9px; border-radius: 999px;
+    }
+    .ev-badge .ico { width: 12px; height: 12px; }
+    .stock-box.ev-box { margin-top: 16px; }
 
     /* on/off switch */
     .switch-label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 14px; font-weight: 600; }
@@ -532,6 +542,16 @@
                     <label class="field-label" for="f-price" data-i18n="field_price">ราคา (บาท)</label>
                     <input class="field" type="number" id="f-price" min="0" inputmode="numeric" data-i18n-placeholder="price_placeholder">
                 </div>
+            </div>
+
+            <!-- tires: can this tire go on an electric car? saved as vehicle_type = 'ev' -->
+            <div class="stock-box ev-box" id="tire-ev-field" hidden>
+                <label class="switch-label">
+                    <input type="checkbox" id="f-ev">
+                    <span class="switch"></span>
+                    <span data-i18n="field_tire_ev">ใส่รถ EV ได้</span>
+                </label>
+                <span class="field-hint" data-i18n="field_tire_ev_hint">เปิด = ยางรุ่นนี้ใส่รถไฟฟ้าได้ · ปิด = ใส่รถ EV ไม่ได้</span>
             </div>
 
             <div id="vehicle-field">
@@ -1454,6 +1474,7 @@
                         ${wheelLine(p) ? `<span>${escHtml(wheelLine(p))}</span>` : ''}
                         ${p.color ? `<span>${icon('palette')}${escHtml(p.color)}</span>` : ''}
                         ${p.size ? `<span class="size-badge">${escHtml(p.size)}</span>` : ''}
+                        ${p.category === 'tires' && p.vehicle_type === 'ev' ? `<span class="ev-badge">${icon('zap')}${t('tire_ev_badge')}</span>` : ''}
                         ${hasPrice
                             ? `<span class="price">฿${Number(p.price).toLocaleString()}</span>`
                             : `<span>${t('no_price')}</span>`}
@@ -1567,6 +1588,7 @@
         document.getElementById('f-series').value = editing ? p.series || '' : '';
         document.getElementById('f-color').value = editing ? p.color || '' : '';
         document.getElementById('f-instock').checked = editing ? !!p.in_stock : true;
+        document.getElementById('f-ev').checked = editing && p.vehicle_type === 'ev';
         document.getElementById('upload-status').textContent = '';
         document.getElementById('form-error').textContent = '';
         formImages.forEach(img => img.preview && URL.revokeObjectURL(img.preview));
@@ -1590,6 +1612,7 @@
         document.getElementById('model-field').hidden = !isWheels;
         const isTires = currentCategory === 'tires';
         document.getElementById('tire-model-field').hidden = !isTires;
+        document.getElementById('tire-ev-field').hidden = !isTires;
         const sizeLabel = document.getElementById('f-size-label');
         sizeLabel.setAttribute('data-i18n', isTires ? 'field_size_tires' : 'field_size');
         sizeLabel.textContent = t(sizeLabel.getAttribute('data-i18n'));
@@ -1749,6 +1772,7 @@
             // tires: name = brand, model = the tire's model (e.g. TOYO + OPENCOUNTRY H/T2)
             if (currentCategory === 'tires') {
                 payload.model = document.getElementById('f-tire-model').value.trim().toUpperCase() || null;
+                payload.vehicle_type = document.getElementById('f-ev').checked ? 'ev' : null;
             }
 
             const { error } = id
