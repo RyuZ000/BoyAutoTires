@@ -518,7 +518,8 @@
             <div class="field-row">
                 <div id="size-wrap">
                     <label class="field-label" for="f-size" data-i18n="field_size">ไซส์</label>
-                    <input class="field" type="text" id="f-size">
+                    <input class="field" type="text" id="f-size" autocomplete="off" oninput="fixTireSizeInput(this, event)">
+                    <span class="field-hint" id="tire-size-hint" data-i18n="tire_size_hint" hidden>พิมพ์แค่ตัวเลข เช่น 2656018 ระบบใส่ / และ R ให้เอง</span>
                 </div>
                 <div>
                     <label class="field-label" for="f-price" data-i18n="field_price">ราคา (บาท)</label>
@@ -1575,6 +1576,7 @@
         document.getElementById('model-field').hidden = !isWheels;
         document.getElementById('wheel-size-fields').hidden = !isWheels;
         document.getElementById('size-wrap').hidden = isWheels;
+        document.getElementById('tire-size-hint').hidden = currentCategory !== 'tires';
         updateWheelOldNote();
         const nameLabel = document.getElementById('f-name-label');
         nameLabel.setAttribute('data-i18n', isWheels ? 'field_brand' : 'field_name');
@@ -1611,6 +1613,36 @@
         if (typing && /(^|\/)\d$/.test(v)) v += 'H';                    // "5" -> "5H"
         if (v !== el.value) el.value = v;
     }
+    // tires: typing only digits fills in the "/" and "R": 2656018 -> 265/60R18.
+    // Other sizes (e.g. 31X10.5R15, 195R14C) are only made upper case. Deleting is left alone.
+    function fixTireSizeInput(el, e) {
+        if (currentCategory !== 'tires') return;
+        // typing the / or R yourself after the auto one doesn't double it; "195/" + R -> "195R"
+        let v = el.value.toUpperCase().replace(/\/{2,}/g, '/').replace(/R{2,}/g, 'R').replace(/^(\d{3})\/R/, '$1R');
+        const typing = !e || !e.inputType || e.inputType.startsWith('insert');
+        if (typing && /^(\d{3}(\/?(\d{2}(R?\d{1,2})?|\d))?|\d{1,2})$/.test(v)) {
+            const d = v.replace(/\D/g, '');
+            v = d.slice(0, 3);
+            if (d.length >= 3) v += '/' + d.slice(3, 5);
+            if (d.length >= 5) v += 'R' + d.slice(5);
+        }
+        if (v !== el.value) {
+            const atEnd = el.selectionStart === el.value.length;
+            const caret = el.selectionStart;
+            el.value = v;
+            const pos = atEnd ? v.length : caret;
+            el.setSelectionRange(pos, pos);
+        }
+    }
+    // tires: the product name is kept in capital letters
+    document.getElementById('f-name').addEventListener('input', e => {
+        if (currentCategory !== 'tires') return;
+        const el = e.target, up = el.value.toUpperCase();
+        if (up === el.value) return;
+        const caret = el.selectionStart;
+        el.value = up;
+        el.setSelectionRange(caret, caret);
+    });
     function updateWheelPreview(fromInput) {
         if (fromInput) wheelSizeTouched = true;
         document.getElementById('wheel-preview').textContent =
@@ -1645,7 +1677,8 @@
         errEl.textContent = '';
 
         const id = document.getElementById('edit-id').value;
-        const name = document.getElementById('f-name').value.trim();
+        const nameRaw = document.getElementById('f-name').value.trim();
+        const name = currentCategory === 'tires' ? nameRaw.toUpperCase() : nameRaw;
         const size = currentCategory === 'wheels'
             ? (wheelSizeOld && !wheelSizeTouched ? wheelSizeOld : wheelSizeFromForm())
             : document.getElementById('f-size').value.trim();
