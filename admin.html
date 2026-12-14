@@ -1426,6 +1426,19 @@
         renderList();
     }
 
+    // same matching as the shop pages (js/products.js productMatches): ignores case and spaces
+    // (js/search.js), every word may sit in a different field ("toyo 18"), and a query of only
+    // digits finds the size's digits: "2656518" or "26565" finds "265/65R18"
+    function adminMatches(p, query) {
+        if (!query) return true;
+        const text = [p.name, p.model, p.series, p.color, p.size].filter(Boolean).join(' \n ');
+        if (textMatches(text, query)) return true;
+        if (query.split(/\s+/).every(word => textMatches(text, word))) return true;
+        if (!/^[\d\s\/\-r.x]+$/.test(query)) return false;
+        const digits = query.replace(/\D/g, '');
+        return digits !== '' && (p.size || '').replace(/\D/g, '').includes(digits);
+    }
+
     // products of the current tab in shop order (sort_order, set by dragging; newest first otherwise)
     function categoryProducts() {
         return products
@@ -1441,8 +1454,7 @@
         const query = document.getElementById('list-search').value.trim().toLowerCase();
 
         const inCategory = categoryProducts();
-        // js/search.js: ignores case and spaces
-        const list = inCategory.filter(p => textMatches(p.name, query) || textMatches(p.size, query) || textMatches(p.model, query) || textMatches(p.series, query) || textMatches(p.color, query));
+        const list = inCategory.filter(p => adminMatches(p, query));
 
         countEl.textContent = `${list.length} ${t('list_count_suffix')}`;
         // dragging only makes sense on the full list, not on search results
