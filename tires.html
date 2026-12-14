@@ -48,6 +48,7 @@
                 <h3 data-i18n="filter_brand">แบรนด์</h3>
                 <div id="filter-options"></div>
             </div>
+            <div id="filter-groups"></div>
             <div class="filter-group">
                 <h3 data-i18n="filter_price">ช่วงราคา (บาท)</h3>
                 <div class="price-range">
@@ -100,6 +101,11 @@
                 return [...brands.values()].sort((a, b) => a.label.localeCompare(b.label));
             },
             matches: (p, value) => brandOf(p).toLowerCase() === value,
+            // EV: set by the admin switch "ใส่รถ EV ได้" (vehicle_type = 'ev')
+            groups: [
+                { id: 'ev', titleKey: 'filter_ev', values: p => [p.vehicle_type === 'ev' ? 'ev' : 'no'],
+                  label: v => t(v === 'ev' ? 'filter_ev_yes' : 'filter_ev_no'), sort: a => (a === 'ev' ? -1 : 1) },
+            ],
         }));
     </script>
 </body>

@@ -103,6 +103,7 @@ function renderProductCards(data, gridId, options = {}) {
           : `<button type="button" class="product-img-btn" onclick="openLightbox('${p.id}')">${imgInner}</button>`}
       <div class="product-body">
         ${p.size ? `<span class="product-size-badge">${sizeBadgeHtml(p.size)}</span>` : ''}
+        ${evBadgeHtml(p)}
         <h3>${escapeHtml(p.name)}</h3>
         ${wheelLine(p) ? `<p class="product-model">${escapeHtml(wheelLine(p))}</p>` : ''}
         ${p.color ? `<p class="product-color">${escapeHtml(t('field_color'))}: ${escapeHtml(p.color)}</p>` : ''}
@@ -266,6 +267,12 @@ function initProductPage(category, defaultSort, options = {}) {
 }
 
 // size text for the badge: may break after "/" (long wheel PCD lists) instead of overflowing the card
+// tires that fit electric cars (admin switch "ใส่รถ EV ได้", saved as vehicle_type = 'ev')
+function evBadgeHtml(p) {
+  return p.category === 'tires' && p.vehicle_type === 'ev'
+    ? `<span class="product-ev-badge">${icon('zap')}${escapeHtml(t('tire_ev_badge'))}</span>` : '';
+}
+
 function sizeBadgeHtml(size) {
   return escapeHtml(size).replace(/\//g, '/<wbr>');
 }
@@ -306,6 +313,7 @@ function renderProductDetail(p, all) {
         </button>` : `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`}
         <div class="post-content">
           ${p.size ? `<span class="product-size-badge">${sizeBadgeHtml(p.size)}</span>` : ''}
+          ${evBadgeHtml(p)}
           <h1>${escapeHtml(p.name)}</h1>
           ${wheelLine(p) ? `<p class="product-model">${escapeHtml(wheelLine(p))}</p>` : ''}
           ${p.color ? `<p class="product-color">${escapeHtml(t('field_color'))}: ${escapeHtml(p.color)}</p>` : ''}
