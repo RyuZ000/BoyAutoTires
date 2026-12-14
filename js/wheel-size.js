@@ -30,21 +30,27 @@ function normEt(raw) {
   return n > 0 ? `+${n}` : String(n);
 }
 
+// one or more rim sizes: "18" -> "18", "20/18" or "18 20" -> "18/20" (small to big, no repeats)
+function rimList(raw) {
+  return (String(raw || '').match(/\d{2}/g) || [])
+    .filter((v, i, a) => a.indexOf(v) === i)
+    .sort((a, b) => Number(a) - Number(b));
+}
 function normRim(raw) {
-  const m = String(raw || '').match(/\d{2}/);
-  return m ? m[0] : '';
+  return rimList(raw).join('/');
 }
 
-// "18x8.5 ET+35 5H108/5H114.3" -> { rim: '18', width: '8.5', et: '+35', pcd: ['5H108', '5H114.3'], ok: true }
+// "18/20x8.5 ET+35 5H108/5H114.3" -> { rim: '18/20', rims: ['18', '20'], width: '8.5', et: '+35', pcd: ['5H108', '5H114.3'], ok: true }
 // ok is false when the text has parts that could not be read (the admin then keeps the old text visible)
 function parseWheelSize(size) {
-  const out = { rim: '', width: '', et: '', pcd: [], ok: true };
+  const out = { rim: '', rims: [], width: '', et: '', pcd: [], ok: true };
   let rest = String(size || '').trim();
   if (!rest) return out;
-  // "18x8.5", "18" alone or "x8.5" alone (the form can save a size with only one of them)
-  const rim = rest.match(/^(\d{2})(?![\d.,])/);
+  // "18x8.5", "18/20x8.5", "18" alone or "x8.5" alone (the form can save a size with only one of them)
+  const rim = rest.match(/^(\d{2}(?:\s*\/\s*\d{2})*)(?![\d.,])/);
   if (rim) {
-    out.rim = rim[1];
+    out.rims = rimList(rim[1]);
+    out.rim = out.rims.join('/');
     rest = rest.slice(rim[0].length);
   }
   const width = rest.match(/^\s*[xX×]\s*(\d+(?:[.,]\d+)?)/);

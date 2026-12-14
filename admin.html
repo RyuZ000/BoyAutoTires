@@ -496,7 +496,7 @@
                 <div class="wheel-size-grid">
                     <div>
                         <label class="field-label" for="f-rim" data-i18n="field_rim">ขอบ</label>
-                        <input class="field" type="text" id="f-rim" inputmode="numeric" placeholder="18" oninput="updateWheelPreview(true)">
+                        <input class="field" type="text" id="f-rim" placeholder="18/20" autocomplete="off" oninput="updateWheelPreview(true)">
                     </div>
                     <div>
                         <label class="field-label" for="f-width" data-i18n="field_width">ความกว้าง</label>
@@ -507,6 +507,7 @@
                         <input class="field" type="text" id="f-et" placeholder="+35" oninput="updateWheelPreview(true)">
                     </div>
                 </div>
+                <span class="field-hint" data-i18n="rim_hint">ขอบใส่ได้หลายค่า คั่นด้วย / เช่น 18/20</span>
                 <label class="field-label" for="f-pcd" data-i18n="field_pcd">PCD</label>
                 <input class="field" type="text" id="f-pcd" placeholder="5H108/5H114.3" autocapitalize="characters" autocomplete="off" spellcheck="false" oninput="fixPcdInput(this, event); updateWheelPreview(true)">
                 <span class="field-hint" data-i18n="pcd_hint">ใส่ได้หลายค่า คั่นด้วย / เช่น 5H108/5H114.3</span>
