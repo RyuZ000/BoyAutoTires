@@ -425,3 +425,11 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
 .page-hero .page-title { font-family: 'Barlow Condensed', 'Kanit', sans-serif; font-weight: 600; text-transform: uppercase; line-height: 1.08; }
 .shop-toolbar, .shop-filters { background: #111214; border-color: #232528; }
 .shop-filters { border-top: 1px solid #232528; }
+/* narrow cards (home grid at 701–1000px, Galaxy Fold cover screen): short "Ask price" label by card width */
+.product-card { container-type: inline-size; }
+@container (max-width: 240px) {
+    .product-ask .lg { display: none; }
+    .product-ask .sm { display: inline; }
+}
+/* 280px screens (Galaxy Fold cover): blog cards no wider than the screen */
+.blog-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
