@@ -89,13 +89,16 @@ function renderProductCards(data, gridId, options = {}) {
     galleryData[p.id] = { name: p.name, images };
     // SITE_NAV comes from js/layout.js; its page names match products.category
     const page = options.link && SITE_NAV.find(n => n.page === p.category);
-    const tag = page ? 'a' : 'article';
+    // 2026-12-16: the card is an <article> with a full-card link underneath (.product-card-link),
+    // so the "ask price on Messenger" button can sit on top of it (no link inside a link)
+    const href = page ? `${page.href}?p=${encodeURIComponent(p.id)}` : '';
     const imgInner = images.length
       ? `<img src="${escapeHtml(cdnThumb(images[0]))}" alt="${escapeHtml(p.name)}" loading="lazy">
          ${images.length > 1 ? `<span class="product-img-count">${icon('camera')}${images.length}</span>` : ''}`
       : '';
     return `
-    <${tag} id="product-${p.id}" class="product-card ${p.in_stock ? '' : 'out-of-stock'}"${page ? ` href="${page.href}?p=${encodeURIComponent(p.id)}"` : ''}>
+    <article id="product-${p.id}" class="product-card ${p.in_stock ? '' : 'out-of-stock'}">
+      ${page ? `<a class="product-card-link" href="${href}" aria-label="${escapeHtml(p.name)}"></a>` : ''}
       ${!images.length
         ? `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`
         : page
@@ -112,12 +115,12 @@ function renderProductCards(data, gridId, options = {}) {
         <div class="product-footer">
           ${hasPrice
             ? `<span class="product-price">฿${Number(p.price).toLocaleString()}</span>`
-            : `<span class="product-price ask">${t('price_ask')}</span>`}
+            : ''}
           <span class="product-stock ${p.in_stock ? '' : 'stock-out'}">${p.in_stock ? t('in_stock') : t('out_of_stock')}</span>
         </div>
-        ${page ? `<span class="product-view">${t('view_product')}</span>` : ''}
+        <a class="product-ask" href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener">${ICON_CHAT}<span class="lg">${t('ask_price_msg')}</span><span class="sm">${t('ask_price_short')}</span></a>
       </div>
-    </${tag}>
+    </article>
   `;
   }).join('');
   markCutOffCards(grid);
