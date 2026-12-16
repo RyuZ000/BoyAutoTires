@@ -417,3 +417,11 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
 }
 /* phones: room under the footer's last row so the floating chat button doesn't cover the staff link */
 @media (max-width: 700px) { .footer-bottom { padding-bottom: 84px; } }
+/* 2026-12-16: price-range filter hidden (no product has a price yet; customers ask on Messenger).
+   The inputs stay in the page so js/products.js keeps working; delete this rule to show it again. */
+.filter-group:has(.price-range) { display: none; }
+/* inner page heading: Barlow-style uppercase look like the home page */
+.page-hero { background: #000; }
+.page-hero .page-title { font-family: 'Barlow Condensed', 'Kanit', sans-serif; font-weight: 600; text-transform: uppercase; line-height: 1.08; }
+.shop-toolbar, .shop-filters { background: #111214; border-color: #232528; }
+.shop-filters { border-top: 1px solid #232528; }
