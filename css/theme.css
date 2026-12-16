@@ -433,3 +433,12 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
 }
 /* 280px screens (Galaxy Fold cover): blog cards no wider than the screen */
 .blog-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+/* footer bottom row keeps the page side padding (site.css set it to 0) */
+.footer-bottom { padding-left: 20px; padding-right: 20px; }
+/* 280–359px screens (Galaxy Fold cover, iPhone SE 1st gen): header and home title fit */
+@media (max-width: 359px) {
+    .site-header .container { gap: 8px; padding-left: 10px; padding-right: 10px; }
+    .site-header .lang-btn { padding: 6px 7px; font-size: 12px; }
+    .logo { font-size: 16px; }
+    .hm-h1 { font-size: 34px; }
+}
