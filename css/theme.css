@@ -415,3 +415,5 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
     .product-ask .lg { display: none; }
     .product-ask .sm { display: inline; }
 }
+/* phones: room under the footer's last row so the floating chat button doesn't cover the staff link */
+@media (max-width: 700px) { .footer-bottom { padding-bottom: 84px; } }

@@ -153,9 +153,7 @@
         .hm-svc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 20px; }
         .hm-sv { display: flex; flex-wrap: wrap; }
         .hm-sv-img { flex: 1 1 200px; min-height: 240px; position: relative; overflow: hidden; background: #1a1b1d; }
-        .hm-sv-img.hm-white { background: #fff; }
         .hm-sv-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s ease; }
-        .hm-sv-img.hm-white img { object-fit: contain; padding: 12px; box-sizing: border-box; }
         .hm-sv-img img.fading { opacity: 0; }
         .hm-sv-b { flex: 1 1 240px; padding: 26px; }
         .hm-sv-b h3, .hm-algn h3 { font-size: 32px; margin-bottom: 14px; }
@@ -208,7 +206,9 @@
             .hm-sec { padding: 64px 0; }
             .hm-hero-img { width: 100%; opacity: .6; }
             .hm-slide { object-position: 30% 100%; transform: scale(1.2); transform-origin: 30% 100%; }
+            .hm-hero { min-height: 0; }
             .hm-hero-in { padding-top: 40px; }
+            .hm-hero-foot { padding-top: 28px; }
             .hm-btns .hm-btn, .hm-btns .hm-btn2 { flex: 1 1 auto; justify-content: center; }
             .hm-find-form .hm-btn { flex: 1 1 100%; justify-content: center; }
             #latest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -350,7 +350,7 @@
                     </div>
                 </article>
                 <article class="hm-card hm-sv">
-                    <div class="hm-sv-img"><img src="Photo Somza/Somza3.jpg" alt="ล้อแม็กและคาลิปเปอร์บน Tank 300 ของร้าน" loading="lazy"></div>
+                    <div class="hm-sv-img"><img src="Photo Somza/Somza2.jpg" alt="ล้อแม็กและคาลิปเปอร์บน Tank 300 ของร้าน" loading="lazy" style="object-position:50% 70%"></div>
                     <div class="hm-sv-b">
                         <p class="hm-tag" data-i18n="cat_brake_desc">ชุดเบรก ผ้าเบรก จานเบรก</p>
                         <h3 class="hm-hd" data-i18n="hm_sv_brake">ชุดเบรก</h3>
