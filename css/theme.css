@@ -1,11 +1,11 @@
 /* ============================================================
-   Black + gold theme (2026-11-14). Loaded LAST on every page,
+   Black + blue theme (2026-12-16, was black + gold 2026-11-14). Loaded LAST on every page,
    admin included, so it wins over site.css / staff.css / editorial.css
    and the pages' own <style>. Only the look changes here: no text,
    ids or behaviour. Remove the <link> to go back to the old look.
 
-   Fonts: Oswald = English display words (uppercase),
-          Kanit  = Thai headings, Prompt = body text.
+   Fonts: Barlow Condensed = English display words (uppercase),
+          Kanit  = Thai headings, IBM Plex Sans Thai = body text.
    ============================================================ */
 :root {
     --bg: #0a0a0b;
@@ -15,17 +15,17 @@
     --line: #2a2a30;
     --text: #f2f2f3;
     --muted: #9a9aa3;
-    --gold: #f5c518;
-    --gold-hi: #ffd84a;
-    --on-gold: #111111;
+    --gold: #1aa3ff;
+    --gold-hi: #4cb8ff;
+    --on-gold: #00131f;
     /* the old blue accents now follow the gold */
-    --blue: #f5c518;
-    --blue-soft: #f5c518;
-    --f-disp: 'Oswald', 'Kanit', Impact, sans-serif;
-    --f-head: 'Kanit', 'Prompt', sans-serif;
+    --blue: #1aa3ff;
+    --blue-soft: #1aa3ff;
+    --f-disp: 'Barlow Condensed', 'Kanit', Impact, sans-serif;
+    --f-head: 'Kanit', 'IBM Plex Sans Thai', sans-serif;
     color-scheme: dark;
 }
-body { background: var(--bg); color: var(--text); }
+body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans Thai', 'Segoe UI', Tahoma, sans-serif; }
 
 /* ---------- type ---------- */
 h1, h2, .page-title, .section-head h2, .about-h2, .contact-map h2 { font-family: var(--f-head); font-weight: 600; letter-spacing: 0; }
@@ -39,7 +39,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 .sec-label { font-size: 13px; margin-bottom: 8px; }
 .breadcrumb a { color: var(--gold); }
 /* breadcrumb is Thai most of the time: no wide letter-spacing, normal body font */
-.breadcrumb { font-family: var(--f-body, 'Prompt'), sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0; text-transform: none; }
+.breadcrumb { font-family: var(--f-body, 'IBM Plex Sans Thai'), sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0; text-transform: none; }
 
 /* ---------- square edges everywhere (switches, dots and avatars stay round) ---------- */
 .btn, .header-cta, .contact-btn, .cat-chip, .filter-toggle, .shop-toolbar, .shop-filters, .shop-search input,
@@ -66,7 +66,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 .menu-toggle { background: transparent; border-color: var(--line); }
 .site-menu { background: #000; border-top: 3px solid var(--gold); }
 .menu-tile { background: var(--panel); border-color: var(--line); }
-.menu-tile-icon { background: rgba(245,197,24,.12); }
+.menu-tile-icon { background: rgba(26, 163, 255,.12); }
 .lang-switch { background: transparent; border-color: var(--line); }
 .staff-btn { background: transparent; border-color: var(--line); }
 
@@ -108,7 +108,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 .product-ev-badge .ico { width: 13px; height: 13px; }
 .product-detail .product-ev-badge { margin-bottom: 6px; }
 .product-price { font-family: var(--f-disp); font-weight: 700; color: var(--gold); }
-.product-price.ask { font-family: var(--f-body, 'Prompt'), sans-serif; color: var(--muted); font-weight: 600; }
+.product-price.ask { font-family: var(--f-body, 'IBM Plex Sans Thai'), sans-serif; color: var(--muted); font-weight: 600; }
 .product-view, .product-more, .blog-card-more, .blog-back { color: var(--gold); }
 .product-detail .product-model { color: var(--gold); }
 .lb-btn:hover { background: var(--gold); color: var(--on-gold); }
@@ -122,7 +122,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 .post-card, .blog-card, .blog-article, .blog-empty { background: var(--panel); border-color: var(--line); }
 .blog-card:hover { transform: none; border-color: var(--gold); }
 .post-cover, .blog-card-img { background: #000; }
-.post-until { background: rgba(245,197,24,.1); border-color: rgba(245,197,24,.4); }
+.post-until { background: rgba(26, 163, 255,.1); border-color: rgba(26, 163, 255,.4); }
 .post-text, .blog-card-body p, .about-intro p { color: #d4d4da; }
 .blog-cta { background: var(--gold); color: var(--on-gold); }
 .blog-cta h2, .blog-cta p { color: var(--on-gold); }
@@ -136,7 +136,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 
 /* ---------- footer + floating buttons ---------- */
 .site-footer { background: #000; border-top: 4px solid var(--gold); }
-.site-footer h4 { font-family: var(--f-body, 'Prompt'), sans-serif; font-weight: 600; letter-spacing: 0; color: #fff; }
+.site-footer h4 { font-family: var(--f-body, 'IBM Plex Sans Thai'), sans-serif; font-weight: 600; letter-spacing: 0; color: #fff; }
 .footer-bottom { border-top-color: var(--line); }
 
 /* ============================================================
@@ -152,7 +152,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 .hero-brand { margin: 0 0 16px; }
 .hero-brand .disp { display: block; font-size: clamp(56px, 10vw, 128px); color: #fff; }
 .hero-brand .hero-brand-gold { color: var(--gold); }
-.hero-kicker { font-family: var(--f-body, 'Prompt'), sans-serif; font-weight: 500; letter-spacing: 0; font-size: 15px; color: var(--gold); }
+.hero-kicker { font-family: var(--f-body, 'IBM Plex Sans Thai'), sans-serif; font-weight: 500; letter-spacing: 0; font-size: 15px; color: var(--gold); }
 .hero h1 { font-family: var(--f-head); font-weight: 600; font-size: clamp(26px, 3.4vw, 40px); margin: 0 0 8px; }
 .hero p { color: #d4d4da; }
 .hero-dots button { width: 24px; height: 4px; border-radius: 0; transition: background-color .3s ease; }
@@ -204,7 +204,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 .cat-card .cat-info { position: static; background: none; text-shadow: none; padding: 16px 20px 24px; }
 .cat-card h3 { font-family: var(--f-head); font-weight: 600; font-size: 22px; }
 .cat-card p { color: var(--muted); }
-.cat-card span { font-family: var(--f-body, 'Prompt'), sans-serif; font-size: 13px; letter-spacing: 0; color: var(--gold); }
+.cat-card span { font-family: var(--f-body, 'IBM Plex Sans Thai'), sans-serif; font-size: 13px; letter-spacing: 0; color: var(--gold); }
 .cat-card:focus-visible { border-bottom-color: var(--gold); outline: 2px solid var(--gold); outline-offset: -2px; }
 @media (hover: hover) and (pointer: fine) {
   .cat-card:hover { border-bottom-color: var(--gold); }
@@ -265,8 +265,8 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 body.admin-page .field, body.admin-page .thumb, body.admin-page .stock-box,
 body.admin-page .dropzone, body.admin-page .image-thumb { background: #000; border-color: var(--line); }
 body.admin-page .size-badge { background: var(--panel-2); border-color: var(--line); color: var(--text); font-family: var(--f-disp); font-weight: 500; letter-spacing: .04em; }
-body.admin-page .dropzone { border-color: rgba(245,197,24,.4); }
-body.admin-page .btn-outline:hover, body.admin-page .password-toggle:hover { background: rgba(245,197,24,.1); }
+body.admin-page .dropzone { border-color: rgba(26, 163, 255,.4); }
+body.admin-page .btn-outline:hover, body.admin-page .password-toggle:hover { background: rgba(26, 163, 255,.1); }
 body.admin-page .field::placeholder { color: #6b6b74; }
 body.admin-page .cat-tab { background: var(--panel); }
 body.admin-page .cat-tab.active { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }

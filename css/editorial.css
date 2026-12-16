@@ -6,7 +6,7 @@
    ============================================================ */
 body { background: #07080b; }
 
-.disp { font-family: 'Unbounded', 'Prompt', sans-serif; font-weight: 900; letter-spacing: -0.02em; line-height: .95; }
+.disp { font-family: 'Unbounded', 'IBM Plex Sans Thai', sans-serif; font-weight: 900; letter-spacing: -0.02em; line-height: .95; }
 .serif { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; letter-spacing: 0; }
 .ghost { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.28); }
 .sec-label {
@@ -40,7 +40,7 @@ body { background: #07080b; }
 /* ---------- page heading ---------- */
 .page-hero { padding: 72px 0 56px; border-bottom-color: rgba(255,255,255,.08); }
 .breadcrumb {
-    font-family: 'Space Mono', 'Prompt', monospace;
+    font-family: 'Space Mono', 'IBM Plex Sans Thai', monospace;
     font-size: 12px;
     letter-spacing: .08em;
     color: var(--gold);

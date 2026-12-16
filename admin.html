@@ -10,7 +10,7 @@
 <title>ระบบหลังร้าน - BoyAutoTires</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Kanit:wght@600;800&family=Prompt:wght@400;500;600;700;800&family=Unbounded:wght@700;900&family=Space+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Kanit:wght@600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Unbounded:wght@700;900&family=Space+Mono&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 <style>
     [hidden] { display: none !important; }
@@ -32,7 +32,7 @@
     }
     .btn:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
     .btn-gold { background: var(--gold); color: #111; }
-    .btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245, 197, 24, 0.3); }
+    .btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26, 163, 255, 0.3); }
     .btn-outline { background: transparent; border-color: var(--line); color: var(--text); }
     .btn-outline:hover { background: rgba(77, 163, 255, 0.1); }
     .btn-block { width: 100%; }
@@ -54,7 +54,7 @@
         outline: none;
         transition: border-color .2s, box-shadow .2s;
     }
-    .field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.15); }
+    .field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(26, 163, 255, 0.15); }
     .field::placeholder { color: #5f7396; }
     textarea.field { resize: vertical; min-height: 90px; }
     .error-msg { color: #ff7a7a; font-size: 14px; min-height: 20px; margin-top: 10px; }
@@ -71,7 +71,7 @@
     .admin-badge {
         font-size: 12px; font-weight: 700;
         color: var(--gold);
-        border: 1px solid rgba(245, 197, 24, 0.4);
+        border: 1px solid rgba(26, 163, 255, 0.4);
         padding: 3px 10px; border-radius: 999px;
         white-space: nowrap;
     }
@@ -84,7 +84,7 @@
         border: 1px solid var(--line);
         white-space: nowrap;
     }
-    .hdr-link:hover { color: var(--gold); border-color: rgba(245, 197, 24, 0.4); }
+    .hdr-link:hover { color: var(--gold); border-color: rgba(26, 163, 255, 0.4); }
     .lang-switch { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
     .lang-btn { border: none; background: transparent; color: var(--muted); padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
     .lang-btn.active { background: var(--gold); color: #111; }
@@ -136,8 +136,8 @@
         cursor: pointer;
         transition: border-color .2s, background .2s;
     }
-    .cat-tab:hover { border-color: rgba(245, 197, 24, 0.4); }
-    .cat-tab.active { border-color: var(--gold); background: rgba(245, 197, 24, 0.08); color: var(--gold); }
+    .cat-tab:hover { border-color: rgba(26, 163, 255, 0.4); }
+    .cat-tab.active { border-color: var(--gold); background: rgba(26, 163, 255, 0.08); color: var(--gold); }
     .cat-tab .icon { font-size: 22px; }
     .cat-tab .count {
         margin-left: auto;
@@ -162,8 +162,8 @@
         font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
         transition: border-color .2s, background .2s;
     }
-    .store-mode:hover { border-color: rgba(245, 197, 24, 0.4); }
-    .store-mode.active { border-color: var(--gold); background: rgba(245, 197, 24, 0.12); color: var(--gold); }
+    .store-mode:hover { border-color: rgba(26, 163, 255, 0.4); }
+    .store-mode.active { border-color: var(--gold); background: rgba(26, 163, 255, 0.12); color: var(--gold); }
     .store-mode:disabled { opacity: .6; cursor: wait; }
     .store-now { font-size: 14px; color: var(--muted); }
     .store-now b.open { color: #2ee07a; }
@@ -340,7 +340,7 @@
         cursor: pointer;
         transition: border-color .2s, background .2s;
     }
-    .dropzone:hover, .dropzone.drag { border-color: var(--gold); background: rgba(245, 197, 24, 0.06); }
+    .dropzone:hover, .dropzone.drag { border-color: var(--gold); background: rgba(26, 163, 255, 0.06); }
     .dropzone .dz-icon { font-size: 28px; }
     .dropzone .dz-text { font-weight: 600; }
     .dropzone small { color: var(--muted); font-size: 12px; }
@@ -584,7 +584,7 @@
                 <input type="file" id="f-image-file" class="visually-hidden" accept="image/*" multiple onchange="addImages(this.files); this.value='';">
                 <span class="dz-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
                 <span class="dz-text" data-i18n="dz_text">กดเพื่อเลือกรูป หรือลากรูปมาวางตรงนี้</span>
-                <small data-i18n="dz_hint">เลือกได้หลายรูป · รูปที่มีกรอบสีทองคือรูปหลักที่ลูกค้าเห็นก่อน</small>
+                <small data-i18n="dz_hint">เลือกได้หลายรูป · รูปที่มีกรอบสีฟ้าคือรูปหลักที่ลูกค้าเห็นก่อน</small>
             </label>
             <div class="image-grid" id="image-grid"></div>
             <span class="drag-hint" id="image-drag-hint"></span>
@@ -690,7 +690,7 @@
                 <input type="file" id="post-file" class="visually-hidden" accept="image/*" multiple onchange="addPostImages(this.files); this.value='';">
                 <span class="dz-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span>
                 <span class="dz-text" data-i18n="dz_text">กดเพื่อเลือกรูป หรือลากรูปมาวางตรงนี้</span>
-                <small data-i18n="post_dz_hint">เลือกได้หลายรูป · รูปที่มีกรอบสีทองคือรูปปก</small>
+                <small data-i18n="post_dz_hint">เลือกได้หลายรูป · รูปที่มีกรอบสีฟ้าคือรูปปก</small>
             </label>
             <div class="image-grid" id="post-grid-edit"></div>
             <span class="drag-hint" id="post-drag-hint"></span>

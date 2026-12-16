@@ -26,6 +26,6 @@ body { background: #07080b; }
 /* page heading */
 .dash-head h1 { font-size: clamp(28px, 4.5vw, 44px); line-height: 1.1; }
 .admin-badge, .drawer-cat {
-    font-family: 'Space Mono', 'Prompt', monospace;
+    font-family: 'Space Mono', 'IBM Plex Sans Thai', monospace;
     letter-spacing: .08em;
 }

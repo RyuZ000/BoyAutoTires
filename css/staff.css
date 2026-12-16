@@ -27,8 +27,8 @@
     white-space: nowrap;
 }
 .staff-btn:hover {
-    color: var(--gold, #f5c518);
-    border-color: rgba(245, 197, 24, 0.45);
+    color: var(--gold, #1aa3ff);
+    border-color: rgba(26, 163, 255, 0.45);
 }
 @media (max-width: 480px) {
     .staff-corner { top: 8px; right: 8px; }
@@ -62,11 +62,11 @@
     transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
 .lang-btn.active {
-    background: var(--gold, #f5c518);
+    background: var(--gold, #1aa3ff);
     color: #111;
 }
 .lang-btn:hover:not(.active) {
-    color: var(--gold, #f5c518);
+    color: var(--gold, #1aa3ff);
 }
 @media (max-width: 480px) {
     .lang-switch { top: 8px; left: 8px; }
@@ -103,11 +103,11 @@ a.product-card { color: inherit; text-decoration: none; }
 .product-view {
     display: block;
     margin-top: 10px;
-    color: var(--gold, #f5c518);
+    color: var(--gold, #1aa3ff);
     font-size: 0.85rem;
     font-weight: 600;
 }
-.product-card:hover { border-color: rgba(245, 197, 24, 0.45); }
+.product-card:hover { border-color: rgba(26, 163, 255, 0.45); }
 .product-img-btn {
     position: relative;
     display: block;
@@ -171,7 +171,7 @@ a.product-card { color: inherit; text-decoration: none; }
 }
 .product-model {
     margin: -4px 0 0;
-    color: var(--gold, #f5c518);
+    color: var(--gold, #1aa3ff);
     font-size: 14px;
     font-weight: 600;
 }
@@ -182,9 +182,9 @@ a.product-card { color: inherit; text-decoration: none; }
 }
 .product-size-badge {
     align-self: flex-start;
-    background: rgba(245, 197, 24, 0.1);
-    border: 1px solid rgba(245, 197, 24, 0.35);
-    color: var(--gold, #f5c518);
+    background: rgba(26, 163, 255, 0.1);
+    border: 1px solid rgba(26, 163, 255, 0.35);
+    color: var(--gold, #1aa3ff);
     font-size: 12px;
     font-weight: 700;
     padding: 2px 10px;
@@ -206,7 +206,7 @@ a.product-card { color: inherit; text-decoration: none; }
     padding: 0;
     border: none;
     background: none;
-    color: var(--gold, #f5c518);
+    color: var(--gold, #1aa3ff);
     font: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -231,7 +231,7 @@ a.product-card { color: inherit; text-decoration: none; }
     gap: 8px;
 }
 .product-price {
-    color: var(--gold, #f5c518);
+    color: var(--gold, #1aa3ff);
     font-weight: 700;
     font-size: 20px;
 }
@@ -319,7 +319,7 @@ a.product-card { color: inherit; text-decoration: none; }
     padding: 0;
     cursor: pointer;
 }
-.lb-btn:hover { background: var(--gold, #f5c518); color: #111; }
+.lb-btn:hover { background: var(--gold, #1aa3ff); color: #111; }
 .lb-close { top: 12px; right: 12px; }
 
 /* "swipe for more" hint: nudges to the right until the first swipe */
@@ -341,7 +341,7 @@ a.product-card { color: inherit; text-decoration: none; }
     animation: lbNudge 1.4s ease-in-out infinite;
     transition: opacity .3s;
 }
-.lb-hint-arrow { color: var(--gold, #f5c518); letter-spacing: -2px; }
+.lb-hint-arrow { color: var(--gold, #1aa3ff); letter-spacing: -2px; }
 @keyframes lbNudge {
     0%, 100% { transform: translate(0, -50%); }
     50% { transform: translate(8px, -50%); }
@@ -362,7 +362,7 @@ a.product-card { color: inherit; text-decoration: none; }
     cursor: pointer;
     transition: width .25s, background .25s;
 }
-.lb-dots button.active { width: 26px; background: var(--gold, #f5c518); }
+.lb-dots button.active { width: 26px; background: var(--gold, #1aa3ff); }
 @media (max-width: 480px) {
     .lb-slide { padding: 56px 6px 6px; }
     .lb-btn { background: rgba(0, 0, 0, 0.55); }
