@@ -440,5 +440,5 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
     .site-header .container { gap: 8px; padding-left: 10px; padding-right: 10px; }
     .site-header .lang-btn { padding: 6px 7px; font-size: 12px; }
     .logo { font-size: 16px; }
-    .hm-h1 { font-size: 34px; }
+    body.hm .hm-h1 { font-size: 34px; }
 }
