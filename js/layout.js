@@ -79,8 +79,9 @@ function renderSiteHeader() {
         </button>
         <div class="nav-dropdown-menu">${items.map(link).join('')}</div>
       </div>`;
+  const TOP_NAV = ['portfolio', 'promo', 'contact'];
   const navLinks = SITE_NAV.map((n, i) => {
-    if (!n.product) return link(n);
+    if (!n.product) return TOP_NAV.includes(n.page) ? link(n) : '';
     if (i !== firstProduct) return '';
     return dropdownHtml('nav_products', productItems) + dropdownHtml('footer_services', SITE_SERVICES);
   }).join('');
@@ -101,27 +102,10 @@ function renderSiteHeader() {
       </div>`;
   }).join('');
 
+  // 2026-12-16 blue redesign: no top bar. Messenger is the shop's main channel, so the header button
+  // and the one floating button open Messenger; LINE and call stay in the ☰ menu and the footer.
+  // Staff login moved to the footer's bottom row (auth.js finds the links by id).
   el.outerHTML = `
-    <div class="topbar">
-      <div class="container">
-        <div class="topbar-contact">
-          <a href="tel:${SITE_CONTACT.phoneTel}">${ICON_PHONE}<span>${SITE_CONTACT.phone}</span></a>
-          <a href="${SITE_CONTACT.line}" target="_blank" rel="noopener" class="hide-sm">${ICON_LINE}<span data-i18n="cta_line">แอด LINE</span></a>
-          <a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener" class="hide-sm">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a>
-        </div>
-        <div class="topbar-right">
-          <div class="lang-switch">
-            <button class="lang-btn" data-lang="th" onclick="setLanguage('th')">ไทย</button>
-            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
-          </div>
-          <div class="staff-corner">
-            <a id="staff-login-link" href="/admin" class="staff-btn">${icon('lock')}<span data-i18n="staff_login">Staff Login</span></a>
-            <a id="staff-admin-link" href="/admin" class="staff-btn" style="display:none;">${icon('wrench')}<span data-i18n="staff_admin">Admin Panel</span></a>
-            <a id="staff-logout-link" href="#" class="staff-btn" style="display:none;" data-i18n="staff_logout" onclick="staffLogout(); return false;">Log out</a>
-          </div>
-        </div>
-      </div>
-    </div>
     <header class="site-header">
       <div class="container">
         <div class="header-left">
@@ -129,17 +113,23 @@ function renderSiteHeader() {
                   aria-expanded="false" aria-controls="site-menu">
             <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
           </button>
-          <a href="/" class="logo"><span class="b">B</span>oyAuto<span class="t">Tires</span></a>
+          <a href="/" class="logo">BOY<span class="t">/</span>AUTOTIRES</a>
         </div>
         <nav class="main-nav">${navLinks}</nav>
-        <a href="tel:${SITE_CONTACT.phoneTel}" class="header-cta">${ICON_PHONE}<span data-i18n="cta_call">โทรเลย</span></a>
+        <div class="header-right">
+          <div class="lang-switch">
+            <button class="lang-btn" data-lang="th" onclick="setLanguage('th')">TH</button>
+            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+          </div>
+          <a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener" class="header-cta">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a>
+        </div>
         <div class="site-menu" id="site-menu" hidden>
           <div class="site-menu-inner">
             <nav class="site-menu-nav">${menuNavLinks}</nav>
             <div class="site-menu-cta">
-              <a href="tel:${SITE_CONTACT.phoneTel}" class="contact-btn gold">${ICON_PHONE}<span data-i18n="cta_call">โทรเลย</span></a>
+              <a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener" class="contact-btn gold">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a>
               <a href="${SITE_CONTACT.line}" target="_blank" rel="noopener" class="contact-btn line">${ICON_LINE}<span data-i18n="cta_line">แอด LINE</span></a>
-              <a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener" class="contact-btn messenger">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a>
+              <a href="tel:${SITE_CONTACT.phoneTel}" class="contact-btn messenger">${ICON_PHONE}<span data-i18n="cta_call">โทรเลย</span></a>
             </div>
           </div>
         </div>
@@ -147,11 +137,12 @@ function renderSiteHeader() {
     </header>
   `;
 
+
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('site-menu');
   const header = el.ownerDocument.querySelector('.site-header');
   const setOpen = open => {
-    // fill the screen below the header (the top bar above it may still be showing)
+    // fill the screen below the header
     if (open) menu.style.maxHeight = `${window.innerHeight - header.getBoundingClientRect().bottom}px`;
     menu.hidden = !open;
     toggle.setAttribute('aria-expanded', open);
@@ -189,12 +180,16 @@ function renderSiteFooter() {
     `<a href="${s.href}" target="_blank" rel="noopener" title="${s.title}"><img src="${s.img}" alt="${s.title}"></a>`
   ).join('');
 
+  const menuItems = SITE_NAV.filter(n => !n.product && n.page !== 'home')
+    .map(n => `<li><a href="${n.href}" data-i18n="${n.key}">${n.key}</a></li>`).join('');
+  const hours = typeof STORE_HOURS !== 'undefined' ? `${STORE_HOURS.open}–${STORE_HOURS.close}` : '08:30–19:00';
   el.outerHTML = `
     <footer class="site-footer" id="contact">
       <div class="container footer-grid">
         <div>
-          <a href="/" class="logo"><span class="b">B</span>oyAuto<span class="t">Tires</span></a>
+          <a href="/" class="logo">BOY<span class="t">/</span>AUTOTIRES</a>
           <p data-i18n="tagline"></p>
+          <p class="footer-addr"><span data-i18n="shop_address">${SITE_CONTACT.address.th}</span><br><span data-i18n="open_daily">เปิดทุกวัน</span> ${hours}</p>
           <div class="footer-social">${social}</div>
         </div>
         <div>
@@ -206,23 +201,33 @@ function renderSiteFooter() {
           <ul>${serviceItems}</ul>
         </div>
         <div>
+          <h4 data-i18n="footer_menu">เมนู</h4>
+          <ul>${menuItems}</ul>
+        </div>
+        <div>
           <h4 data-i18n="footer_contact">ติดต่อเรา</h4>
           <ul>
+            <li><a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a></li>
+            <li><a href="${SITE_CONTACT.line}" target="_blank" rel="noopener">${ICON_LINE}<span data-i18n="cta_line">แอด LINE</span></a></li>
             <li><a href="tel:${SITE_CONTACT.phoneTel}">${ICON_PHONE}<span>${SITE_CONTACT.phone}</span></a></li>
             <li><a href="tel:${SITE_CONTACT.phone2Tel}">${ICON_PHONE}<span>${SITE_CONTACT.phone2}</span></a></li>
-            <li><a href="${SITE_CONTACT.line}" target="_blank" rel="noopener">${ICON_LINE}<span data-i18n="cta_line">แอด LINE</span></a></li>
-            <li><a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a></li>
           </ul>
         </div>
       </div>
-      <div class="footer-bottom">© ${new Date().getFullYear()} BoyAutoTires. All rights reserved.</div>
+      <div class="container footer-bottom">
+        <span>© ${new Date().getFullYear()} BoyAutoTires</span>
+        <span class="staff-corner">
+          <a id="staff-login-link" href="/admin" class="staff-btn"><span data-i18n="staff_login">Staff Login</span></a>
+          <a id="staff-admin-link" href="/admin" class="staff-btn" style="display:none;"><span data-i18n="staff_admin">Admin Panel</span></a>
+          <a id="staff-logout-link" href="#" class="staff-btn" style="display:none;" data-i18n="staff_logout" onclick="staffLogout(); return false;">Log out</a>
+        </span>
+      </div>
     </footer>
     <div class="float-contact">
-      <a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener" title="Messenger" class="fc-messenger">${MESSENGER_ICON}</a>
-      <a href="${SITE_CONTACT.line}" target="_blank" rel="noopener" title="LINE"><img src="Photo Social/Line.jpg" alt="LINE"></a>
-      <a href="tel:${SITE_CONTACT.phoneTel}" title="Call"><img src="Photo Social/Call.jpg" alt="Call"></a>
+      <a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener" class="fc-messenger" aria-label="Messenger">${ICON_CHAT}<span data-i18n="fab_chat">ทักแชท</span></a>
     </div>
   `;
+
 }
 
 renderSiteHeader();

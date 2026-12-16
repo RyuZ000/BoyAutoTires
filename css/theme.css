@@ -349,3 +349,46 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 359px) {
     .hero-finder .hero-search-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ============================================================
+   2026-12-16 blue redesign: header, footer, floating button
+   (markup in js/layout.js). Square edges, Barlow Condensed logo,
+   Messenger is the main button.
+   ============================================================ */
+.site-header { position: sticky; top: 0; background: rgba(0,0,0,.94); }
+.site-header .container { gap: 20px; }
+.logo { font-family: var(--f-disp); font-weight: 700; font-style: italic; font-size: 26px; letter-spacing: .01em; color: #fff; }
+.logo .t { color: var(--gold); margin: 0 1px; }
+.main-nav { flex: 1; justify-content: center; gap: 8px; }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.site-header .lang-switch { position: static; display: flex; border: 1px solid var(--line); border-radius: 0; background: transparent; backdrop-filter: none; }
+.site-header .lang-btn { padding: 8px 11px; font-size: 13px; font-weight: 600; color: #8b9096; border-radius: 0; }
+.site-header .lang-btn.active { background: #1a1c1f; color: #fff; }
+.header-cta { border-radius: 0; padding: 12px 20px; font-weight: 600; }
+.header-cta .ico { width: 18px; height: 18px; }
+@media (max-width: 1240px) { .main-nav { display: none; } }
+@media (max-width: 700px) {
+    .header-cta { display: none; }
+    .logo { font-size: 21px; }
+    .site-header .lang-btn { padding: 7px 9px; }
+}
+@media (max-width: 359px) { .logo { font-size: 18px; } }
+
+/* footer: 5 columns, address + hours under the logo, staff link small and faint in the bottom row */
+.footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr 1.1fr; }
+.footer-addr { color: #a1a6aa; font-size: 14px; line-height: 1.6; }
+.site-footer a { color: #a1a6aa; }
+.site-footer .logo { color: #fff; }
+.site-footer a:hover { color: var(--gold); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; color: #6b7076; letter-spacing: .04em; }
+.footer-bottom .staff-corner { position: static; display: flex; gap: 12px; }
+.footer-bottom .staff-btn { position: static; background: none; border: 0; padding: 12px 0 12px 12px; border-radius: 0; color: #4a4f55; font-size: 12px; font-weight: 500; backdrop-filter: none; }
+.footer-bottom .staff-btn:hover { color: #a1a6aa; border: 0; }
+@media (max-width: 1000px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-grid > div:first-child { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; } }
+
+/* one floating Messenger button (pill) instead of three circles */
+.float-contact { right: 20px; bottom: 20px; }
+.float-contact a.fc-messenger { width: auto; height: 56px; padding: 0 20px; border-radius: 999px; display: flex; align-items: center; gap: 8px; background: var(--gold); color: var(--on-gold); font-weight: 600; font-size: 15px; text-decoration: none; overflow: visible; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.float-contact a.fc-messenger .ico { width: 22px; height: 22px; }
+@media (max-width: 700px) { .float-contact { right: 14px; bottom: 14px; } .float-contact a.fc-messenger { padding: 0 16px; } }
