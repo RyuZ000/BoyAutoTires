@@ -144,13 +144,23 @@
         .hm-nf-t h3 { font-size: clamp(28px, 3.4vw, 42px); }
         .hm-nf-t p { margin: 8px 0 0; font-size: 17px; color: #d0d4d8; }
 
-        /* brands strip */
-        .hm-brands { border-top: 1px solid #1c1e20; border-bottom: 1px solid #1c1e20; }
-        .hm-brands-in { display: flex; flex-wrap: wrap; gap: 10px 40px; padding-top: 22px; padding-bottom: 22px; }
-        .hm-br-row { display: flex; gap: 14px; align-items: baseline; min-width: 0; }
-        .hm-br-k { flex: none; font-size: 13px; color: #7d8287; }
+        /* brands strip: scrolls right to left; the second copy makes the loop seamless */
+        .hm-brands { border-top: 1px solid #1c1e20; border-bottom: 1px solid #1c1e20; overflow: hidden; padding: 20px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+        .hm-mq { display: flex; width: max-content; animation: hm-mq 45s linear infinite; }
+        .hm-brands:hover .hm-mq { animation-play-state: paused; }
+        .hm-mq-g { display: flex; flex: none; gap: 56px; padding-right: 56px; }
+        .hm-br-row { display: flex; gap: 14px; align-items: baseline; white-space: nowrap; }
+        .hm-br-k { font-size: 13px; color: #7d8287; }
         .hm-br-b { white-space: nowrap; }
-        .hm-br-v { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 19px; letter-spacing: .4px; color: #c9cdd1; line-height: 1.35; }
+        .hm-br-v { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 19px; letter-spacing: .4px; color: #c9cdd1; }
+        @keyframes hm-mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) {
+            .hm-brands { -webkit-mask-image: none; mask-image: none; }
+            .hm-mq { animation: none; width: auto; padding: 0 20px; }
+            .hm-mq-g { flex-wrap: wrap; gap: 10px 40px; padding-right: 0; }
+            .hm-mq-g[aria-hidden] { display: none; }
+            .hm-br-row { white-space: normal; flex-wrap: wrap; }
+        }
 
         /* services */
         .hm-svc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 20px; }
@@ -273,11 +283,7 @@
 
     <!-- brands the shop really stocks (from the products table + VC Forged promo) -->
     <section class="hm-brands" aria-label="ยี่ห้อในร้าน">
-        <div class="hm-w hm-brands-in">
-            <div class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_t">ยาง</span><span class="hm-br-v"><span class="hm-br-b">TOYO</span> · <span class="hm-br-b">YOKOHAMA</span> · <span class="hm-br-b">BRIDGESTONE</span> · <span class="hm-br-b">NITTO</span> · <span class="hm-br-b">BF GOODRICH</span> · <span class="hm-br-b">DUNLOP</span> · <span class="hm-br-b">HANKOOK</span> · <span class="hm-br-b">CONTINENTAL</span> · <span class="hm-br-b">FALKEN</span></span></div>
-            <div class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_w">ล้อแม็ก</span><span class="hm-br-v"><span class="hm-br-b">LENSO</span> · <span class="hm-br-b">VC FORGED</span> · <span class="hm-br-b">SSW</span> · <span class="hm-br-b">V RACING</span> · <span class="hm-br-b">AVIRAX</span> · <span class="hm-br-b">S FORGED</span></span></div>
-            <div class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_s">โช้คอัพ</span><span class="hm-br-v"><span class="hm-br-b">PROFENDER</span></span></div>
-        </div>
+        <div class="hm-mq"><div class="hm-mq-g"><span class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_t">ยาง</span><span class="hm-br-v"><span class="hm-br-b">TOYO</span> · <span class="hm-br-b">YOKOHAMA</span> · <span class="hm-br-b">BRIDGESTONE</span> · <span class="hm-br-b">NITTO</span> · <span class="hm-br-b">BF GOODRICH</span> · <span class="hm-br-b">DUNLOP</span> · <span class="hm-br-b">HANKOOK</span> · <span class="hm-br-b">CONTINENTAL</span> · <span class="hm-br-b">FALKEN</span></span></span><span class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_w">ล้อแม็ก</span><span class="hm-br-v"><span class="hm-br-b">LENSO</span> · <span class="hm-br-b">VC FORGED</span> · <span class="hm-br-b">SSW</span> · <span class="hm-br-b">V RACING</span> · <span class="hm-br-b">AVIRAX</span> · <span class="hm-br-b">S FORGED</span></span></span><span class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_s">โช้คอัพ</span><span class="hm-br-v"><span class="hm-br-b">PROFENDER</span></span></span></div><div class="hm-mq-g" aria-hidden="true"><span class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_t">ยาง</span><span class="hm-br-v"><span class="hm-br-b">TOYO</span> · <span class="hm-br-b">YOKOHAMA</span> · <span class="hm-br-b">BRIDGESTONE</span> · <span class="hm-br-b">NITTO</span> · <span class="hm-br-b">BF GOODRICH</span> · <span class="hm-br-b">DUNLOP</span> · <span class="hm-br-b">HANKOOK</span> · <span class="hm-br-b">CONTINENTAL</span> · <span class="hm-br-b">FALKEN</span></span></span><span class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_w">ล้อแม็ก</span><span class="hm-br-v"><span class="hm-br-b">LENSO</span> · <span class="hm-br-b">VC FORGED</span> · <span class="hm-br-b">SSW</span> · <span class="hm-br-b">V RACING</span> · <span class="hm-br-b">AVIRAX</span> · <span class="hm-br-b">S FORGED</span></span></span><span class="hm-br-row"><span class="hm-br-k" data-i18n="hm_br_s">โช้คอัพ</span><span class="hm-br-v"><span class="hm-br-b">PROFENDER</span></span></span></div></div>
     </section>
 
 
