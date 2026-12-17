@@ -834,10 +834,18 @@ function applyTranslations() {
 }
 
 function setLanguage(lang) {
+    // Product pages rebuild every card in the new language. Safari on iPhone has no scroll
+    // anchoring, so swapping that much content made it jump (to the bottom). Put the page back
+    // where it was, now and once more after the new cards have been laid out.
+    const x = window.scrollX, y = window.scrollY;
     memoryLang = lang;
     try { localStorage.setItem('site_lang', lang); } catch (e) { /* storage blocked */ }
     applyTranslations();
     if (typeof onLanguageChange === 'function') onLanguageChange(lang);
+    const restore = () => { if (window.scrollY !== y) window.scrollTo(x, y); };
+    restore();
+    requestAnimationFrame(restore);
+    setTimeout(restore, 150);
 }
 
 document.addEventListener('DOMContentLoaded', applyTranslations);
