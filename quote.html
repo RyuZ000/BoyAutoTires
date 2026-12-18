@@ -20,7 +20,7 @@
   - "บันทึก PDF" prints only the A4 sheet.
 -->
 <style>
-  :root { --bg:#0a0a0b; --panel:#141417; --panel-2:#1c1c20; --line:#2a2a30; --text:#f2f2f3; --muted:#9a9aa3; --accent:#1aa3ff; --on-accent:#00131f; --red:#ff6b6b; }
+  :root { --bg:#0a0a0b; --panel:#141417; --panel-2:#1c1c20; --line:#2a2a30; --text:#f2f2f3; --muted:#9a9aa3; --accent:#1aa3ff; --on-accent:#00131f; --red:#ff6b6b; color-scheme:dark; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans Thai','Segoe UI',Tahoma,sans-serif; font-size:15px; }
@@ -183,7 +183,9 @@
         <div><label for="q-staff">ผู้เสนอราคา</label><input class="field" id="q-staff" placeholder="เช่น บอย"></div>
         <div><label for="q-days">ยืนราคา (วัน)</label><input class="field" id="q-days" type="number" inputmode="numeric" min="1" value="30"></div>
       </div>
-      <p class="hint" style="margin-top:8px">เลขที่ใบกับวันที่ใส่ให้เองตอนเปิดหน้า</p>
+      <label for="q-date">วันที่ในใบ</label>
+      <input class="field" id="q-date" type="date">
+      <p class="hint" style="margin-top:8px">วันที่ใส่วันนี้ให้ก่อน แตะเพื่อเปลี่ยนได้ · เลขที่ใบสร้างให้เอง</p>
     </div>
 
     <div class="card">
@@ -398,14 +400,16 @@
   // ---------- the sheet ----------
   function render() {
     const days = Math.max(1, Math.round(num($('q-days').value)) || 30);
-    const until = new Date(created); until.setDate(until.getDate() + days);
+    const dv = $('q-date').value;  // yyyy-mm-dd typed by staff; today when empty
+    const qDate = dv ? new Date(+dv.slice(0, 4), +dv.slice(5, 7) - 1, +dv.slice(8, 10)) : created;
+    const until = new Date(qDate); until.setDate(until.getDate() + days);
     $('s-no').textContent = quoteNo;
-    $('s-date').textContent = thDate(created);
+    $('s-date').textContent = thDate(qDate);
     $('s-until').textContent = thDate(until);
     $('s-staff').textContent = $('q-staff').value.trim() || '-';
     // typed names instead of hand signatures (Ryu, 2026-12-18)
     $('s-sign-staff').textContent = $('q-staff').value.trim() || '-';
-    $('s-sign-date').textContent = 'วันที่ ' + thDate(created);
+    $('s-sign-date').textContent = 'วันที่ ' + thDate(qDate);
     $('s-sign-cust').textContent = $('c-name').value.trim() || '-';
 
     const cn = $('c-name').value.trim(), ca = $('c-addr').value.trim(), ct = $('c-tel').value.trim();
@@ -465,7 +469,8 @@
     newQuote();
     window.scrollTo(0, 0);
   }
-  function newQuote() { created = new Date(); quoteNo = makeQuoteNo(created); document.title = `ใบเสนอราคา ${quoteNo}`; render(); }
+  function newQuote() { created = new Date(); quoteNo = makeQuoteNo(created);
+    $('q-date').value = `${created.getFullYear()}-${pad(created.getMonth() + 1)}-${pad(created.getDate())}`; document.title = `ใบเสนอราคา ${quoteNo}`; render(); }
 
   // ---------- login ----------
   async function checkAccess() {
@@ -500,7 +505,7 @@
     $('q-terms').value = $('q-terms').value.replace(/ราคานี้ยืนได้ \d+ วัน/, `ราคานี้ยืนได้ ${d} วัน`);
     render();
   });
-  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-terms'].forEach(id => $(id).addEventListener('input', render));
+  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-terms','q-date'].forEach(id => $(id).addEventListener('input', render));
   $('p-search').addEventListener('input', searchProducts);
   window.addEventListener('beforeprint', () => { if (!quoteNo) newQuote(); });
   if (document.fonts) document.fonts.ready.then(fitSheet);
