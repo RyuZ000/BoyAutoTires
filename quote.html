@@ -128,7 +128,8 @@
   .totals tr.grand td { background:#0a0a0b; color:#fff; font-family:'Kanit',sans-serif; font-weight:500; font-size:16px; padding:9px 8px; }
   .totals tr.grand td:last-child { color:#4cb8ff; }
   .sign { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:34px; text-align:center; font-size:12.5px; color:#444; }
-  .sign .line { border-top:1px solid #999; margin:44px 16px 6px; }
+  .sign .who { color:#777; font-size:12px; }
+  .sign .nm { font-family:'Kanit',sans-serif; font-weight:500; font-size:15px; color:#1a1a1d; margin:6px 0 2px; border-bottom:1px solid #ddd; padding-bottom:6px; min-height:30px; }
   .sheet footer { position:absolute; left:15mm; right:15mm; bottom:10mm; border-top:1px solid #eee; padding-top:6px; font-size:11px; color:#888; display:flex; justify-content:space-between; }
 
   @media (max-width: 900px) {
@@ -270,8 +271,8 @@
           </table>
         </div>
         <div class="sign">
-          <div><div class="line"></div>ผู้เสนอราคา<br>วันที่ ____/____/______</div>
-          <div><div class="line"></div>ลูกค้าผู้อนุมัติ<br>วันที่ ____/____/______</div>
+          <div><div class="who">ผู้เสนอราคา</div><div class="nm" id="s-sign-staff"></div><div id="s-sign-date"></div></div>
+          <div><div class="who">ลูกค้า</div><div class="nm" id="s-sign-cust"></div></div>
         </div>
         <footer><span>ขอบคุณที่ไว้วางใจ BoyAutoTires</span><span>LINE / Facebook: BOYAUTOTIRES</span></footer>
       </div>
@@ -402,6 +403,10 @@
     $('s-date').textContent = thDate(created);
     $('s-until').textContent = thDate(until);
     $('s-staff').textContent = $('q-staff').value.trim() || '-';
+    // typed names instead of hand signatures (Ryu, 2026-12-18)
+    $('s-sign-staff').textContent = $('q-staff').value.trim() || '-';
+    $('s-sign-date').textContent = 'วันที่ ' + thDate(created);
+    $('s-sign-cust').textContent = $('c-name').value.trim() || '-';
 
     const cn = $('c-name').value.trim(), ca = $('c-addr').value.trim(), ct = $('c-tel').value.trim();
     $('s-cust').innerHTML = (cn || ca || ct)
