@@ -238,6 +238,15 @@
         padding: 1px 9px; border-radius: 999px;
     }
     .ev-badge .ico { width: 12px; height: 12px; }
+    .new-badge {
+        display: inline-flex; align-items: center;
+        background: rgba(56, 152, 236, 0.14);
+        border: 1px solid rgba(56, 152, 236, 0.45);
+        color: #7cc0ff;
+        font-size: 12px; font-weight: 700;
+        padding: 1px 9px; border-radius: 999px;
+    }
+    .stock-box.new-box { margin-top: 16px; }
     .stock-box.ev-box { margin-top: 16px; }
 
     /* on/off switch */
@@ -599,6 +608,14 @@
                 </label>
                 <span class="field-hint" data-i18n="field_instock_hint"></span>
             </div>
+            <div class="stock-box new-box">
+                <label class="switch-label">
+                    <input type="checkbox" id="f-isnew">
+                    <span class="switch"></span>
+                    <span data-i18n="field_isnew">สินค้าใหม่</span>
+                </label>
+                <span class="field-hint" data-i18n="field_isnew_hint"></span>
+            </div>
         </div>
 
         <div class="drawer-foot">
@@ -722,6 +739,7 @@
 <script src="js/image-compress.js"></script>
 <script src="js/posts.js"></script>
 <script src="js/wheel-size.js"></script>
+<script src="js/product-sort.js"></script>
 <script>
     const CATEGORIES = [
         { cat: 'tires',  key: 'tab_tires',  icon: icon('tire') },
@@ -1487,6 +1505,7 @@
                         ${wheelLine(p) ? `<span>${escHtml(wheelLine(p))}</span>` : ''}
                         ${p.color ? `<span>${icon('palette')}${escHtml(p.color)}</span>` : ''}
                         ${p.size ? `<span class="size-badge">${escHtml(p.size)}</span>` : ''}
+                        ${p.is_new ? `<span class="new-badge">${t('new_badge')}</span>` : ''}
                         ${p.category === 'tires' && p.vehicle_type === 'ev' ? `<span class="ev-badge">${icon('zap')}${t('tire_ev_badge')}</span>` : ''}
                         ${hasPrice
                             ? `<span class="price">฿${Number(p.price).toLocaleString()}</span>`
@@ -1506,7 +1525,26 @@
         }).join('');
     }
 
-    // a new product is placed first in its category
+    // Puts a just-added product where the shop order says it belongs (same brand / model
+    // together, js/product-sort.js), and moves the products after it down by one.
+    async function placeNewProduct(row) {
+        try {
+            const list = categoryProducts().filter(p => p.id !== row.id);
+            const cmp = productCompare(row.category);
+            let at = list.findIndex(p => cmp(row, p) < 0);
+            if (at < 0) at = list.length;
+            list.splice(at, 0, row);
+            const changes = list.map((p, i) => ({ id: p.id, from: p.sort_order, to: i })).filter(c => c.from !== c.to);
+            const results = await Promise.all(changes.map(c =>
+                sb.from('products').update({ sort_order: c.to }).eq('id', c.id)));
+            const failed = results.find(r => r.error);
+            if (failed) console.error('placeNewProduct error:', failed.error);
+        } catch (e) {
+            console.error('placeNewProduct error:', e);
+        }
+    }
+
+    // a new product is saved first in its category, then placeNewProduct() moves it
     function topSortOrder() {
         const orders = categoryProducts().map(p => p.sort_order).filter(n => n != null);
         return orders.length ? Math.min(...orders) - 1 : 0;
@@ -1601,6 +1639,9 @@
         document.getElementById('f-series').value = editing ? p.series || '' : '';
         document.getElementById('f-color').value = editing ? p.color || '' : '';
         document.getElementById('f-instock').checked = editing ? !!p.in_stock : true;
+        document.getElementById('f-isnew').checked = editing && !!p.is_new;
+        // the switch appears once supabase-add-is-new.sql has been run
+        document.querySelector('.new-box').hidden = !products.some(x => 'is_new' in x);
         document.getElementById('f-ev').checked = editing && p.vehicle_type === 'ev';
         document.getElementById('upload-status').textContent = '';
         document.getElementById('form-error').textContent = '';
@@ -1771,6 +1812,10 @@
                 image_urls,
                 in_stock
             };
+            // only sent once supabase-add-is-new.sql has been run (the column shows up in loaded rows)
+            if (products.some(p => 'is_new' in p)) {
+                payload.is_new = document.getElementById('f-isnew').checked;
+            }
             // only sent for shocks, so the other categories keep working
             // even before supabase-add-vehicle-type-column.sql has been run
             if (currentCategory === 'shock') {
@@ -1788,15 +1833,18 @@
                 payload.vehicle_type = document.getElementById('f-ev').checked ? 'ev' : null;
             }
 
-            const { error } = id
-                ? await sb.from('products').update(payload).eq('id', id)
-                : await sb.from('products').insert({ ...payload, sort_order: topSortOrder() });
+            const { data: saved, error } = id
+                ? await sb.from('products').update(payload).eq('id', id).select()
+                : await sb.from('products').insert({ ...payload, sort_order: topSortOrder() }).select();
 
             if (error) {
                 errEl.textContent = t('save_error') + error.message;
                 console.error(error);
                 return;
             }
+            // a new product goes next to its brand / model (js/product-sort.js);
+            // if that fails it simply stays first in its category
+            if (!id && saved && saved[0]) await placeNewProduct(saved[0]);
 
             closeForm();
             showToast(t('toast_saved'));

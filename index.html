@@ -529,21 +529,31 @@
             location.href = href + (q ? '?q=' + encodeURIComponent(q) : '');
         }
 
-        // 01 Products: in the same order as the category pages (sort_order, set in admin).
-        // "All" shows the first few of each category (LATEST_PER_CAT); a chip shows that
-        // category's first 8, and "See all" leads to that category's page
+        // 01 Products: products ticked "new" in admin come first (latest date added first),
+        // then the rest in the same order as the category pages (sort_order).
+        // "All" shows a few of each category (LATEST_PER_CAT); a chip shows that category's
+        // first 8, and "See all" leads to that category's page
         const LATEST_LIMIT = 8;
         const LATEST_PER_CAT = { wheels: 2, tires: 2, shock: 2, brake: 1, other: 1 };
         const LATEST_CATS = Object.keys(LATEST_PER_CAT);
         let latestProducts = [];
         let latestCat = '';
+        async function firstOf(cat, n) {
+            const base = () => sb.from('products').select('*').eq('in_stock', true).eq('category', cat);
+            // before supabase-add-is-new.sql has been run the "new" query fails: then only the shop order is used
+            const fresh = await sbLoad(() => base().eq('is_new', true).order('created_at', { ascending: false }).limit(n));
+            const picked = fresh.error ? [] : (fresh.data || []);
+            if (picked.length >= n) return { data: picked, error: null };
+            const pickedIds = new Set(picked.map(p => p.id));
+            const rest = await sbLoad(() => base()
+                .order('sort_order', { ascending: true, nullsFirst: false })
+                .order('created_at', { ascending: false }).limit(n));
+            if (rest.error) return rest;
+            return { data: picked.concat((rest.data || []).filter(p => !pickedIds.has(p.id))).slice(0, n), error: null };
+        }
         async function loadLatest() {
             const grid = document.getElementById('latest-grid');
             grid.innerHTML = `<p class="products-status">${t('products_loading')}</p>`;
-            const firstOf = (cat, n) => sbLoad(() => sb.from('products').select('*').eq('in_stock', true)
-                .eq('category', cat).order('sort_order', { ascending: true, nullsFirst: false })
-                .order('created_at', { ascending: false }).limit(n));
-            // "All": first 2 wheels/tires/shocks + 1 brake + 1 other, in chip order; a chosen category: its first 8
             const cats = latestCat ? [latestCat] : LATEST_CATS;
             const results = await Promise.all(cats.map(c => firstOf(c, latestCat ? LATEST_LIMIT : LATEST_PER_CAT[c])));
             const failed = results.find(r => r.error);
