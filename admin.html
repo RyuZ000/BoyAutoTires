@@ -268,6 +268,10 @@
     .switch-label input:checked + .switch::after { transform: translateX(20px); }
     .switch-label input:focus-visible + .switch { outline: 2px solid var(--gold); outline-offset: 2px; }
     .switch-label input:disabled + .switch { opacity: .5; }
+    .switch-label:has(input:disabled) { cursor: not-allowed; }
+    .switch-label:has(input:disabled) > span:last-child { opacity: .55; }
+    #isnew-count { display: block; margin-top: 6px; font-weight: 600; color: var(--text); }
+    #isnew-count.full { color: var(--gold); }
     .stock-text { min-width: 64px; }
     .stock-text.on { color: #4ade80; }
     .stock-text.off { color: #ff7a7a; }
@@ -610,11 +614,12 @@
             </div>
             <div class="stock-box new-box">
                 <label class="switch-label">
-                    <input type="checkbox" id="f-isnew">
+                    <input type="checkbox" id="f-isnew" onchange="updateNewCount()">
                     <span class="switch"></span>
                     <span data-i18n="field_isnew">สินค้าใหม่</span>
                 </label>
                 <span class="field-hint" data-i18n="field_isnew_hint"></span>
+                <span class="field-hint" id="isnew-count"></span>
             </div>
         </div>
 
@@ -1606,6 +1611,23 @@
         refreshList();
     }
 
+    // "New product" is limited to NEW_LIMIT per category (the home page shows 8 of a
+    // category). Once the limit is reached the switch greys out on the other products
+    // until one of them is turned off.
+    const NEW_LIMIT = 8;
+    function updateNewCount() {
+        const box = document.getElementById('f-isnew');
+        const editId = document.getElementById('edit-id').value;
+        const others = products.filter(x => x.category === currentCategory && x.is_new && x.id !== editId).length;
+        const n = others + (box.checked ? 1 : 0);
+        box.disabled = !box.checked && others >= NEW_LIMIT;
+        const el = document.getElementById('isnew-count');
+        el.classList.toggle('full', n >= NEW_LIMIT);
+        el.textContent = box.disabled
+            ? t('isnew_full').replace('{n}', NEW_LIMIT)
+            : t('isnew_count').replace('{n}', n).replace('{max}', NEW_LIMIT);
+    }
+
     // ---- Add / edit drawer ----
     function fillForm(p) {
         const editing = !!p;
@@ -1642,6 +1664,7 @@
         document.getElementById('f-isnew').checked = editing && !!p.is_new;
         // the switch appears once supabase-add-is-new.sql has been run
         document.querySelector('.new-box').hidden = !products.some(x => 'is_new' in x);
+        updateNewCount();
         document.getElementById('f-ev').checked = editing && p.vehicle_type === 'ev';
         document.getElementById('upload-status').textContent = '';
         document.getElementById('form-error').textContent = '';
