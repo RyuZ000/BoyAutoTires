@@ -204,6 +204,13 @@
         .hm-gr { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; padding: 30px 32px; }
         .hm-gr p { flex: 1 1 320px; margin: 0; font-size: 17px; color: #d0d4d8; }
         .hm-gr-i { flex: none; display: flex; color: #8b9095; }
+        .hm-rv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+        .hm-rv { margin: 0; padding: 26px 26px 22px; display: flex; flex-direction: column; gap: 18px; }
+        .hm-rv blockquote { margin: 0; flex: 1; font-size: 16px; line-height: 1.65; color: #e6e8ea; }
+        .hm-rv figcaption { font-size: 14px; color: #a1a6aa; border-top: 1px solid #232528; padding-top: 14px; }
+        .hm-rv figcaption b { color: #fff; font-weight: 600; margin-right: 8px; }
+        @media (max-width: 1000px) { .hm-rv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 700px) { .hm-rv-grid { grid-template-columns: 1fr; gap: 12px; } .hm-rv { padding: 22px 20px 18px; } }
 
         /* visit */
         .hm-visit { position: relative; overflow: hidden; border-top: 1px solid #1c1e20; }
@@ -421,10 +428,18 @@
         </div>
     </section>
 
-    <!-- Reviews: link to Google (no stars copied here) -->
+    <!-- Reviews: 6 quotes picked by Ryu from Google (18 Dec 2026) + link to Google -->
     <section class="hm-sec">
         <div class="hm-w">
             <div class="hm-head"><div><p class="hm-ey" data-i18n="hm_rv_ey">เสียงจากลูกค้า</p><h2 class="hm-hd hm-h2"><span data-i18n="hm_rv_t1">ลูกค้า</span><span class="hm-ac" data-i18n="hm_rv_t2">พูดถึงเรา</span></h2></div></div>
+            <div class="hm-rv-grid">
+                <figure class="hm-card hm-rv"><blockquote data-i18n="hm_rv_q1">“บริการดีมากค่ะ ทั้งก่อนและหลังการขาย มีล้อและยางให้เลือกหลายลายมากๆค่ะ”</blockquote><figcaption><b>WILASINEE C.</b><span data-i18n="hm_rv_src">รีวิวบน Google</span></figcaption></figure>
+                <figure class="hm-card hm-rv"><blockquote data-i18n="hm_rv_q2">“เจ้าของร้าน พี่บอย คุณเจียบ ให้ข้อมูลดีมาก แนะนำรายละเอียดเกี่ยวกับล้อ และยางดีมากๆ ครับ ใครสนใจเรื่องยาง และล้อ แนะนำเข้ามาที่นี่จบครับ”</blockquote><figcaption><b>Phurichat P.</b><span data-i18n="hm_rv_src">รีวิวบน Google</span></figcaption></figure>
+                <figure class="hm-card hm-rv"><blockquote data-i18n="hm_rv_q3">“มาครั้งแรกก็ประทับใจเลย บริการดี แนะนำดี บอกราคายางแบบไม่กั๊ก ช่างมืออาชีพ ทำไวไม่ยืดเยื้อ”</blockquote><figcaption><b>พิมฤทัย ค.</b><span data-i18n="hm_rv_src">รีวิวบน Google</span></figcaption></figure>
+                <figure class="hm-card hm-rv"><blockquote data-i18n="hm_rv_q4">“บริการหลังการขายดีมากๆครับ พนักงานเป็นกันเองครับ”</blockquote><figcaption><b>NATTAPON B.</b><span data-i18n="hm_rv_src">รีวิวบน Google</span></figcaption></figure>
+                <figure class="hm-card hm-rv"><blockquote data-i18n="hm_rv_q5">“ร้านประจำ เปลี่ยนยางทุกครั้งมาที่ร้านนี้”</blockquote><figcaption><b>สุภชัย จ.</b><span data-i18n="hm_rv_src">รีวิวบน Google</span></figcaption></figure>
+                <figure class="hm-card hm-rv"><blockquote data-i18n="hm_rv_q6">“ยางดี แม็กสวยครับ”</blockquote><figcaption><b>suraphrap n.</b><span data-i18n="hm_rv_src">รีวิวบน Google</span></figcaption></figure>
+            </div>
             <div class="hm-card hm-gr">
                 <div class="hm-gr-i" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
                 <p data-i18n="hm_rv_p">รีวิวจริงจากลูกค้าที่เคยมาเปลี่ยนล้อ ยาง และช่วงล่างที่ร้าน อ่านได้ทั้งหมดบน Google Maps</p>
