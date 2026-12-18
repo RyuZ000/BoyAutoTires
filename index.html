@@ -529,23 +529,28 @@
             location.href = href + (q ? '?q=' + encodeURIComponent(q) : '');
         }
 
-        // 01 Products: the 8 newest in-stock products; the chips switch the category here
-        // on the page, and "See all" leads to that category's page
+        // 01 Products: "All" shows the newest in-stock products per category (LATEST_PER_CAT); a chip
+        // shows that category's 8 newest, and "See all" leads to that category's page
         const LATEST_LIMIT = 8;
+        const LATEST_PER_CAT = { wheels: 2, tires: 2, shock: 2, brake: 1, other: 1 };
+        const LATEST_CATS = Object.keys(LATEST_PER_CAT);
         let latestProducts = [];
         let latestCat = '';
         async function loadLatest() {
             const grid = document.getElementById('latest-grid');
             grid.innerHTML = `<p class="products-status">${t('products_loading')}</p>`;
-            let q = sb.from('products').select('*').eq('in_stock', true);
-            if (latestCat) q = q.eq('category', latestCat);
-            const { data, error } = await sbLoad(() => q.order('created_at', { ascending: false }).limit(LATEST_LIMIT));
-            if (error) {
-                console.error('loadLatest error:', error);
-                grid.innerHTML = loadErrorHtml(error, 'loadLatest()');
+            const newest = (cat, n) => sbLoad(() => sb.from('products').select('*').eq('in_stock', true)
+                .eq('category', cat).order('created_at', { ascending: false }).limit(n));
+            // "All": 2 newest wheels/tires/shocks + 1 brake + 1 other, in chip order; a chosen category: its 8 newest
+            const cats = latestCat ? [latestCat] : LATEST_CATS;
+            const results = await Promise.all(cats.map(c => newest(c, latestCat ? LATEST_LIMIT : LATEST_PER_CAT[c])));
+            const failed = results.find(r => r.error);
+            if (failed) {
+                console.error('loadLatest error:', failed.error);
+                grid.innerHTML = loadErrorHtml(failed.error, 'loadLatest()');
                 return;
             }
-            latestProducts = data || [];
+            latestProducts = results.flatMap(r => r.data || []);
             renderProductCards(latestProducts, 'latest-grid', { link: true });
         }
         // "See all": every category link while "All" is chosen, only the chosen one otherwise
