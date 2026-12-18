@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ใบเสนอราคา - BoyAutoTires</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Quotation maker for shop staff (2026-12-18).
+  - Opens only after a staff login (same accounts as /admin).
+  - Customer details stay in this browser tab only: nothing is sent to the server or saved
+    in the browser. Closing the tab or pressing "ล้างข้อมูล" wipes them.
+    The only thing remembered is the staff name in "ผู้เสนอราคา" (localStorage quote_staff).
+  - Products are read from the shop's product list to fill a line quickly.
+  - "บันทึก PDF" prints only the A4 sheet.
+-->
+<style>
+  :root { --bg:#0a0a0b; --panel:#141417; --panel-2:#1c1c20; --line:#2a2a30; --text:#f2f2f3; --muted:#9a9aa3; --accent:#1aa3ff; --on-accent:#00131f; --red:#ff6b6b; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:'IBM Plex Sans Thai','Segoe UI',Tahoma,sans-serif; font-size:15px; }
+  button, input, textarea { font: inherit; }
+  [hidden] { display:none !important; }
+
+  /* ---------- top bar ---------- */
+  .topbar { position:sticky; top:0; z-index:5; background:#000; border-bottom:1px solid var(--line); }
+  .topbar .in { max-width:1280px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px; }
+  .logo { font-family:'Kanit',sans-serif; font-weight:600; font-size:20px; color:#fff; text-decoration:none; }
+  .logo .b { color:var(--accent); }
+  .badge { font-size:13px; color:var(--accent); border:1px solid var(--line); border-radius:999px; padding:2px 10px; white-space:nowrap; }
+  .topbar .sp { flex:1; }
+  .toplink { color:var(--muted); text-decoration:none; font-size:14px; white-space:nowrap; }
+  .toplink:hover { color:#fff; }
+
+  /* ---------- login ---------- */
+  .login { max-width:380px; margin:60px auto; padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  .login h1 { font-family:'Kanit',sans-serif; font-weight:600; font-size:22px; margin:0 0 4px; }
+  .login p { color:var(--muted); margin:0 0 18px; font-size:14px; }
+  .err { color:var(--red); font-size:14px; min-height:20px; margin-top:8px; }
+
+  /* ---------- form ---------- */
+  .layout { max-width:1280px; margin:0 auto; padding:16px; display:grid; grid-template-columns:minmax(0,440px) minmax(0,1fr); gap:20px; align-items:start; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .card h2 { font-family:'Kanit',sans-serif; font-weight:500; font-size:17px; margin:0 0 4px; }
+  .hint { color:var(--muted); font-size:13px; line-height:1.5; margin:0 0 10px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
+  .field { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 11px; font-size:16px; }
+  .field:focus { outline:none; border-color:var(--accent); }
+  textarea.field { resize:vertical; min-height:64px; line-height:1.5; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:8px; padding:10px 14px; cursor:pointer; font-size:15px; }
+  .btn:hover { border-color:#555; }
+  .btn-accent { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+  .btn-accent:hover { background:#4cb8ff; }
+  .btn-block { width:100%; }
+  .btn-danger { color:var(--red); }
+  .btn-danger.armed { background:var(--red); border-color:var(--red); color:#1a0000; font-weight:600; }
+
+  /* product search */
+  .search { position:relative; }
+  .results { margin-top:6px; border:1px solid var(--line); border-radius:8px; max-height:280px; overflow:auto; background:var(--bg); }
+  .res { display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); color:var(--text); padding:10px 11px; cursor:pointer; font-size:14px; }
+  .res:last-child { border-bottom:0; }
+  .res:hover, .res:focus { background:var(--panel-2); outline:none; }
+  .res small { color:var(--muted); display:block; }
+  .res .p { color:var(--accent); white-space:nowrap; }
+  .res-empty { color:var(--muted); padding:10px 11px; font-size:14px; }
+
+  /* line items */
+  .item { border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:10px; background:var(--bg); }
+  .item-head { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; }
+  .item-del { background:none; border:0; color:var(--red); cursor:pointer; font-size:14px; padding:4px 6px; }
+  .item .row3 { display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:8px; }
+  .item-sum { text-align:right; color:var(--muted); font-size:13px; margin-top:6px; }
+  .item-sum b { color:var(--text); }
+
+  .actions { position:sticky; bottom:0; background:linear-gradient(transparent, var(--bg) 18%); padding:14px 0 10px; }
+  .actions .btns { display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+  .privacy { color:var(--muted); font-size:12.5px; line-height:1.5; margin-top:8px; }
+
+  /* ---------- preview ---------- */
+  .preview-col { position:sticky; top:62px; }
+  .preview-col > h2 { font-family:'Kanit',sans-serif; font-weight:500; font-size:17px; margin:0 0 8px; }
+  .sheet-wrap { width:100%; overflow:hidden; border-radius:4px; }
+  .sheet-scale { transform-origin:top left; }
+
+  /* ---------- the A4 sheet ---------- */
+  .sheet { width:210mm; min-height:297mm; background:#fff; color:#1a1a1d; padding:16mm 15mm 14mm; position:relative; font-family:'IBM Plex Sans Thai',sans-serif; font-size:13.5px; }
+  .sheet .bar { position:absolute; top:0; left:0; right:0; height:6mm; background:#0a0a0b; }
+  .sheet .bar::after { content:''; position:absolute; left:0; bottom:0; width:100%; height:1.5mm; background:#1aa3ff; }
+  .sheet header { display:flex; justify-content:space-between; align-items:flex-start; margin-top:4mm; gap:16px; }
+  .s-logo { font-family:'Kanit',sans-serif; font-weight:600; font-size:30px; line-height:1; }
+  .s-logo .b { color:#0a84d6; }
+  .s-shop { margin-top:8px; font-size:12.5px; line-height:1.6; color:#444; }
+  .s-doc { text-align:right; }
+  .s-doc h1 { font-family:'Kanit',sans-serif; font-size:26px; margin:0; font-weight:600; }
+  .s-doc .en { font-size:11px; letter-spacing:2px; color:#888; margin-bottom:10px; }
+  .s-doc table { margin-left:auto; border-collapse:collapse; font-size:12.5px; }
+  .s-doc td { padding:2px 0 2px 14px; white-space:nowrap; }
+  .s-doc td:first-child { color:#777; }
+  .s-doc td:last-child { font-weight:600; text-align:right; }
+  .parties { display:grid; grid-template-columns:1.3fr 1fr; gap:12px; margin:18px 0 16px; }
+  .box { border:1px solid #ddd; border-radius:6px; padding:10px 12px; line-height:1.6; font-size:12.5px; min-height:70px; overflow-wrap:anywhere; }
+  .box h3 { margin:0 0 4px; font-family:'Kanit',sans-serif; font-size:12px; font-weight:500; color:#0a6fb3; }
+  .box b { font-size:13.5px; }
+  .box .empty { color:#bbb; }
+  table.items { width:100%; border-collapse:collapse; font-size:13px; }
+  table.items th { background:#0a0a0b; color:#fff; font-family:'Kanit',sans-serif; font-weight:500; font-size:12px; padding:8px; text-align:left; }
+  table.items .n { text-align:right; white-space:nowrap; }
+  table.items .c { text-align:center; white-space:nowrap; }
+  table.items td { padding:8px; border-bottom:1px solid #eee; vertical-align:top; overflow-wrap:anywhere; }
+  table.items td .sub { color:#777; font-size:11.5px; }
+  table.items tr.blank td { height:30px; }
+  .bottom { display:grid; grid-template-columns:1fr 78mm; gap:16px; margin-top:12px; }
+  .words { background:#e8f5ff; border-left:4px solid #1aa3ff; padding:8px 12px; font-weight:600; font-size:13px; margin-bottom:12px; }
+  .terms { font-size:12px; line-height:1.65; color:#444; }
+  .terms h3 { font-family:'Kanit',sans-serif; font-size:13px; margin:0 0 4px; color:#1a1a1d; font-weight:500; }
+  .terms ol { margin:0; padding-left:18px; }
+  .totals { width:100%; align-self:start; border-collapse:collapse; font-size:13px; }
+  .totals td { padding:5px 8px; }
+  .totals td:last-child { text-align:right; font-weight:600; white-space:nowrap; }
+  .totals tr.disc td:last-child { color:#c0392b; }
+  .totals tr.grand td { background:#0a0a0b; color:#fff; font-family:'Kanit',sans-serif; font-weight:500; font-size:16px; padding:9px 8px; }
+  .totals tr.grand td:last-child { color:#4cb8ff; }
+  .sign { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:34px; text-align:center; font-size:12.5px; color:#444; }
+  .sign .line { border-top:1px solid #999; margin:44px 16px 6px; }
+  .sheet footer { position:absolute; left:15mm; right:15mm; bottom:10mm; border-top:1px solid #eee; padding-top:6px; font-size:11px; color:#888; display:flex; justify-content:space-between; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns:minmax(0,1fr); }
+    .preview-col { position:static; }
+    .badge { display:none; }
+  }
+
+  @page { size:A4; margin:0; }
+  @media print {
+    body { background:#fff; }
+    .topbar, .form-col, .preview-col > h2, #login-view { display:none !important; }
+    .layout { display:block; padding:0; max-width:none; }
+    .sheet-wrap { overflow:visible; height:auto !important; border-radius:0; }
+    .sheet-scale { transform:none !important; }
+    .sheet { width:210mm; height:297mm; min-height:0; overflow:hidden; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="in">
+  <a href="/" class="logo"><span class="b">B</span>oyAutoTires</a>
+  <span class="badge">ใบเสนอราคา</span>
+  <span class="sp"></span>
+  <a href="/admin" class="toplink">หลังบ้าน</a>
+  <a href="#" class="toplink" id="logout-link" hidden onclick="logout(); return false;">ออกจากระบบ</a>
+</div></div>
+
+<!-- ===== login ===== -->
+<main id="login-view" hidden>
+  <form class="login" onsubmit="handleLogin(event)">
+    <h1>เข้าสู่ระบบพนักงาน</h1>
+    <p>ใช้บัญชีเดียวกับหน้าหลังบ้าน</p>
+    <label for="login-email">อีเมล</label>
+    <input class="field" type="email" id="login-email" autocomplete="username">
+    <label for="login-password">รหัสผ่าน</label>
+    <input class="field" type="password" id="login-password" autocomplete="current-password">
+    <button type="submit" class="btn btn-accent btn-block" id="login-btn" style="margin-top:14px">เข้าสู่ระบบ</button>
+    <div class="err" id="login-error"></div>
+  </form>
+</main>
+
+<!-- ===== quote maker ===== -->
+<main class="layout" id="app" hidden>
+  <div class="form-col">
+    <div class="card">
+      <h2>ข้อมูลใบเสนอราคา</h2>
+      <div class="row2">
+        <div><label for="q-staff">ผู้เสนอราคา</label><input class="field" id="q-staff" placeholder="เช่น บอย"></div>
+        <div><label for="q-days">ยืนราคา (วัน)</label><input class="field" id="q-days" type="number" inputmode="numeric" min="1" value="30"></div>
+      </div>
+      <p class="hint" style="margin-top:8px">เลขที่ใบกับวันที่ใส่ให้เองตอนเปิดหน้า</p>
+    </div>
+
+    <div class="card">
+      <h2>ลูกค้า</h2>
+      <label for="c-name">ชื่อลูกค้า</label><input class="field" id="c-name" placeholder="เช่น คุณสมชาย">
+      <label for="c-addr">ที่อยู่ (ไม่ใส่ก็ได้)</label><textarea class="field" id="c-addr" rows="2"></textarea>
+      <label for="c-tel">เบอร์โทร (ไม่ใส่ก็ได้)</label><input class="field" id="c-tel" type="tel" inputmode="tel">
+    </div>
+
+    <div class="card">
+      <h2>ข้อมูลรถ (ไม่ใส่ก็ได้)</h2>
+      <label for="v-model">รุ่นรถ / ปี</label><input class="field" id="v-model" placeholder="เช่น Toyota Fortuner 2.8 (2022)">
+      <div class="row2">
+        <div><label for="v-plate">ทะเบียน</label><input class="field" id="v-plate"></div>
+        <div><label for="v-mile">เลขไมล์ (กม.)</label><input class="field" id="v-mile" inputmode="numeric"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>รายการ</h2>
+      <p class="hint">พิมพ์ชื่อหรือไซส์ในช่องค้นหา แล้วแตะ/คลิกสินค้าเพื่อเพิ่ม ราคาจะดึงจากหน้าเว็บมาให้ (แก้ได้) หรือกด "เพิ่มรายการเอง" สำหรับค่าแรง ตั้งศูนย์ ถ่วงล้อ ฯลฯ</p>
+      <div class="search">
+        <input class="field" id="p-search" type="search" placeholder="ค้นหาสินค้าในร้าน เช่น 265/65R17, Fortuner" autocomplete="off" aria-label="ค้นหาสินค้าในร้าน">
+        <div class="results" id="p-results" hidden></div>
+      </div>
+      <div id="items"></div>
+      <button type="button" class="btn btn-block" style="margin-top:10px" onclick="addItem({})">+ เพิ่มรายการเอง</button>
+      <label for="q-disc" style="margin-top:14px">ส่วนลด (บาท)</label>
+      <input class="field" id="q-disc" type="number" inputmode="decimal" min="0" placeholder="0">
+    </div>
+
+    <div class="card">
+      <h2>เงื่อนไข</h2>
+      <p class="hint">บรรทัดละ 1 ข้อ แก้ได้ตามต้องการ</p>
+      <textarea class="field" id="q-terms" rows="4"></textarea>
+    </div>
+
+    <div class="actions">
+      <div class="btns">
+        <button type="button" class="btn btn-accent" onclick="window.print()">บันทึก PDF / พิมพ์</button>
+        <button type="button" class="btn btn-danger" id="clear-btn" onclick="clearAll()">ล้างข้อมูล</button>
+      </div>
+      <p class="privacy">บนมือถือ: กด "บันทึก PDF / พิมพ์" แล้วเลือกบันทึกเป็น PDF หรือแชร์ไป LINE · บนคอม: เลือกเครื่องพิมพ์ "บันทึกเป็น PDF"<br>ข้อมูลลูกค้าไม่ถูกเก็บไว้ที่ไหนเลย ปิดหน้านี้หรือกด "ล้างข้อมูล" แล้วหายทันที</p>
+    </div>
+  </div>
+
+  <div class="preview-col">
+    <h2>ตัวอย่างใบที่จะได้</h2>
+    <div class="sheet-wrap" id="sheet-wrap"><div class="sheet-scale" id="sheet-scale">
+      <div class="sheet" id="sheet">
+        <div class="bar"></div>
+        <header>
+          <div>
+            <div class="s-logo"><span class="b">B</span>oyAutoTires</div>
+            <div class="s-shop">ร้านบอยออโต้ไทร์ · ยาง ล้อแม็ก ช่วงล่าง เบรก<br>9, 32 ถ.กาญจนาภิเษก ต.บางม่วง อ.บางใหญ่ จ.นนทบุรี 11140<br>โทร 081-160-0060, 081-160-0020 · boyautotires.com</div>
+          </div>
+          <div class="s-doc">
+            <h1>ใบเสนอราคา</h1>
+            <div class="en">QUOTATION</div>
+            <table>
+              <tr><td>เลขที่</td><td id="s-no"></td></tr>
+              <tr><td>วันที่</td><td id="s-date"></td></tr>
+              <tr><td>ยืนราคาถึง</td><td id="s-until"></td></tr>
+              <tr><td>ผู้เสนอราคา</td><td id="s-staff"></td></tr>
+            </table>
+          </div>
+        </header>
+        <div class="parties">
+          <div class="box"><h3>ลูกค้า</h3><div id="s-cust"></div></div>
+          <div class="box"><h3>ข้อมูลรถ</h3><div id="s-car"></div></div>
+        </div>
+        <table class="items">
+          <thead><tr><th class="c" style="width:34px">#</th><th>รายการ</th><th class="c" style="width:64px">จำนวน</th><th class="n" style="width:92px">ราคา/หน่วย</th><th class="n" style="width:100px">จำนวนเงิน</th></tr></thead>
+          <tbody id="s-items"></tbody>
+        </table>
+        <div class="bottom">
+          <div>
+            <div class="words" id="s-words"></div>
+            <div class="terms" id="s-terms"></div>
+          </div>
+          <table class="totals">
+            <tr><td>รวมเป็นเงิน</td><td id="s-sub"></td></tr>
+            <tr class="disc" id="s-disc-row"><td>ส่วนลด</td><td id="s-disc"></td></tr>
+            <tr class="grand"><td>รวมทั้งสิ้น</td><td id="s-total"></td></tr>
+          </table>
+        </div>
+        <div class="sign">
+          <div><div class="line"></div>ผู้เสนอราคา<br>วันที่ ____/____/______</div>
+          <div><div class="line"></div>ลูกค้าผู้อนุมัติ<br>วันที่ ____/____/______</div>
+        </div>
+        <footer><span>ขอบคุณที่ไว้วางใจ BoyAutoTires</span><span>LINE / Facebook: BOYAUTOTIRES</span></footer>
+      </div>
+    </div></div>
+  </div>
+</main>
+
+<script src="js/vendor/supabase-2.117.3.js"></script>
+<script src="js/supabase-config.js"></script>
+<script>
+  const DEFAULT_TERMS = 'ราคานี้ยืนได้ {days} วัน นับจากวันที่ในใบเสนอราคา\nราคาอาจเปลี่ยนตามสต็อกสินค้า กรุณายืนยันก่อนเข้ารับบริการ';
+  const UNIT = { tires: 'เส้น', wheels: 'วง', shock: 'ชุด', brake: 'ชุด', other: 'ชิ้น' };
+  const MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const $ = id => document.getElementById(id);
+  let items = [];       // {name, note, qty, unit, price}
+  let products = null;  // loaded once after login
+  let created = new Date();
+  let quoteNo = '';
+
+  // ---------- helpers ----------
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isFinite(n) ? n : 0; };
+  const money = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const thDate = d => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+  const pad = n => String(n).padStart(2, '0');
+  function makeQuoteNo(d) {
+    return `QT-${String(d.getFullYear() + 543).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  }
+
+  // amount in Thai words, e.g. 26000 -> สองหมื่นหกพันบาทถ้วน
+  function thaiWords(n, hasHigher) {
+    const D = ['','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+    const P = ['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+    if (n >= 1e6) {
+      const rest = n % 1e6;
+      return thaiWords(Math.floor(n / 1e6), hasHigher) + 'ล้าน' + (rest ? thaiWords(rest, true) : '');
+    }
+    const s = String(n); let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const d = +s[i], p = s.length - 1 - i;
+      if (!d) continue;
+      if (p === 1 && d === 1) out += 'สิบ';
+      else if (p === 1 && d === 2) out += 'ยี่สิบ';
+      else if (p === 0 && d === 1 && (s.length > 1 || hasHigher)) out += 'เอ็ด';
+      else out += D[d] + P[p];
+    }
+    return out;
+  }
+  function bahtText(amount) {
+    const cents = Math.round(Math.abs(amount) * 100);
+    const baht = Math.floor(cents / 100), satang = cents % 100;
+    if (!baht && !satang) return 'ศูนย์บาทถ้วน';
+    return (baht ? thaiWords(baht, false) + 'บาท' : '') + (satang ? thaiWords(satang, false) + 'สตางค์' : 'ถ้วน');
+  }
+
+  // ---------- line items ----------
+  function addItem(it) {
+    items.push({ name: it.name || '', note: it.note || '', qty: it.qty ?? 1, unit: it.unit || '', price: it.price ?? '' });
+    renderItems();
+    const all = document.querySelectorAll('#items .item');
+    const last = all[all.length - 1];
+    if (last && !it.name) last.querySelector('input').focus();
+    render();
+  }
+  function removeItem(i) { items.splice(i, 1); renderItems(); render(); }
+  function renderItems() {
+    $('items').innerHTML = items.map((it, i) => `
+      <div class="item">
+        <div class="item-head"><span>รายการที่ ${i + 1}</span><button type="button" class="item-del" onclick="removeItem(${i})">ลบ</button></div>
+        <label for="it-name-${i}">ชื่อรายการ</label>
+        <input class="field" id="it-name-${i}" value="${esc(it.name)}" placeholder="เช่น ตั้งศูนย์ล้อ 3D" oninput="setItem(${i},'name',this.value)">
+        <label for="it-note-${i}">รายละเอียดเพิ่ม (ไม่ใส่ก็ได้)</label>
+        <input class="field" id="it-note-${i}" value="${esc(it.note)}" placeholder="เช่น ปีผลิต 2026" oninput="setItem(${i},'note',this.value)">
+        <div class="row3">
+          <div><label for="it-qty-${i}">จำนวน</label><input class="field" id="it-qty-${i}" type="number" inputmode="decimal" min="0" value="${esc(it.qty)}" oninput="setItem(${i},'qty',this.value)"></div>
+          <div><label for="it-unit-${i}">หน่วย</label><input class="field" id="it-unit-${i}" value="${esc(it.unit)}" placeholder="เส้น" oninput="setItem(${i},'unit',this.value)"></div>
+          <div><label for="it-price-${i}">ราคา/หน่วย</label><input class="field" id="it-price-${i}" type="number" inputmode="decimal" min="0" value="${esc(it.price)}" oninput="setItem(${i},'price',this.value)"></div>
+        </div>
+        <div class="item-sum" id="it-sum-${i}">รวม <b>${money(num(it.qty) * num(it.price))}</b> บาท</div>
+      </div>`).join('');
+  }
+  function setItem(i, key, v) {
+    items[i][key] = v;
+    const s = $('it-sum-' + i);
+    if (s) s.innerHTML = `รวม <b>${money(num(items[i].qty) * num(items[i].price))}</b> บาท`;
+    render();
+  }
+
+  // ---------- product search ----------
+  async function loadProducts() {
+    if (products) return;
+    const { data, error } = await sb.from('products').select('name,size,price,category').order('category');
+    products = error ? [] : data;
+  }
+  function searchProducts() {
+    const q = $('p-search').value.trim().toLowerCase();
+    const box = $('p-results');
+    if (!q) { box.hidden = true; return; }
+    const words = q.split(/\s+/);
+    const hits = (products || []).filter(p => {
+      const hay = `${p.name} ${p.size || ''}`.toLowerCase();
+      const flat = hay.replace(/[\s\/\-]/g, '');
+      return words.every(w => hay.includes(w) || flat.includes(w.replace(/[\s\/\-]/g, '')));
+    }).slice(0, 30);
+    box.hidden = false;
+    window.__hits = hits;
+    box.innerHTML = hits.length ? hits.map((p, i) => `
+      <button type="button" class="res" onclick="pickProduct(${i})">
+        <span>${esc(p.name)}<small>${esc(p.size || '')}</small></span>
+        <span class="p">${num(p.price) ? money(num(p.price)) : 'ไม่มีราคา'}</span>
+      </button>`).join('') : '<div class="res-empty">ไม่เจอสินค้า ลองคำอื่น หรือกด "เพิ่มรายการเอง"</div>';
+  }
+  function pickProduct(i) {
+    const p = window.__hits[i];
+    const isTireOrWheel = p.category === 'tires' || p.category === 'wheels';
+    addItem({ name: p.name + (p.size && !p.name.includes(p.size) ? ' ' + p.size : ''), qty: isTireOrWheel ? 4 : 1, unit: UNIT[p.category] || 'ชิ้น', price: num(p.price) || '' });
+    $('p-search').value = '';
+    $('p-results').hidden = true;
+  }
+
+  // ---------- the sheet ----------
+  function render() {
+    const days = Math.max(1, Math.round(num($('q-days').value)) || 30);
+    const until = new Date(created); until.setDate(until.getDate() + days);
+    $('s-no').textContent = quoteNo;
+    $('s-date').textContent = thDate(created);
+    $('s-until').textContent = thDate(until);
+    $('s-staff').textContent = $('q-staff').value.trim() || '-';
+
+    const cn = $('c-name').value.trim(), ca = $('c-addr').value.trim(), ct = $('c-tel').value.trim();
+    $('s-cust').innerHTML = (cn || ca || ct)
+      ? [cn && `<b>${esc(cn)}</b>`, ca && esc(ca).replace(/\n/g, '<br>'), ct && 'โทร ' + esc(ct)].filter(Boolean).join('<br>')
+      : '<span class="empty">-</span>';
+    const vm = $('v-model').value.trim(), vp = $('v-plate').value.trim(), vk = $('v-mile').value.trim();
+    $('s-car').innerHTML = (vm || vp || vk)
+      ? [vm && esc(vm), vp && 'ทะเบียน ' + esc(vp), vk && 'เลขไมล์ ' + esc(vk) + ' กม.'].filter(Boolean).join('<br>')
+      : '<span class="empty">-</span>';
+
+    const lines = items.filter(it => it.name.trim() || num(it.price));
+    $('s-items').innerHTML = lines.map((it, i) => `
+      <tr><td class="c">${i + 1}</td><td>${esc(it.name)}${it.note.trim() ? `<div class="sub">${esc(it.note)}</div>` : ''}</td>
+      <td class="c">${esc(it.qty)} ${esc(it.unit)}</td><td class="n">${money(num(it.price))}</td><td class="n">${money(num(it.qty) * num(it.price))}</td></tr>`).join('')
+      + '<tr class="blank"><td></td><td></td><td></td><td></td><td></td></tr>';
+
+    const sub = lines.reduce((s, it) => s + num(it.qty) * num(it.price), 0);
+    const disc = Math.min(Math.max(num($('q-disc').value), 0), sub);
+    const total = sub - disc;
+    $('s-sub').textContent = money(sub);
+    $('s-disc-row').hidden = !disc;
+    $('s-disc').textContent = '-' + money(disc);
+    $('s-total').textContent = money(total);
+    $('s-words').textContent = `(${bahtText(total)})`;
+
+    const terms = $('q-terms').value.split('\n').map(s => s.trim()).filter(Boolean);
+    $('s-terms').innerHTML = terms.length ? `<h3>เงื่อนไข</h3><ol>${terms.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
+    fitSheet();
+  }
+
+  // scale the A4 sheet down to the column width on screen (print ignores this)
+  function fitSheet() {
+    const wrap = $('sheet-wrap'), scale = $('sheet-scale'), sheet = $('sheet');
+    if (!wrap.offsetWidth) return;
+    const k = Math.min(1, wrap.clientWidth / sheet.offsetWidth);
+    scale.style.transform = `scale(${k})`;
+    wrap.style.height = (sheet.offsetHeight * k) + 'px';
+  }
+  window.addEventListener('resize', fitSheet);
+
+  // ---------- clear (press twice, no pop-up) ----------
+  let clearTimer = null;
+  function clearAll() {
+    const b = $('clear-btn');
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); b.textContent = 'กดอีกครั้งเพื่อล้าง';
+      clearTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'ล้างข้อมูล'; }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer);
+    b.classList.remove('armed'); b.textContent = 'ล้างข้อมูล';
+    ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','p-search'].forEach(id => $(id).value = '');
+    $('q-days').value = 30;
+    $('q-terms').value = DEFAULT_TERMS.replace('{days}', 30);
+    items = []; renderItems(); $('p-results').hidden = true;
+    newQuote();
+    window.scrollTo(0, 0);
+  }
+  function newQuote() { created = new Date(); quoteNo = makeQuoteNo(created); document.title = `ใบเสนอราคา ${quoteNo}`; render(); }
+
+  // ---------- login ----------
+  async function checkAccess() {
+    const { data: { session } } = await sb.auth.getSession();
+    $('login-view').hidden = !!session;
+    $('app').hidden = !session;
+    $('logout-link').hidden = !session;
+    if (session) { loadProducts(); newQuote(); }
+    else $('login-email').focus();
+  }
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = $('login-email').value.trim(), password = $('login-password').value;
+    const err = $('login-error'), btn = $('login-btn');
+    err.textContent = '';
+    if (!email || !password) { err.textContent = 'กรอกอีเมลและรหัสผ่าน'; return; }
+    btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบ...';
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+    if (error) { err.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'; return; }
+    checkAccess();
+  }
+  async function logout() { await sb.auth.signOut(); location.reload(); }
+
+  // ---------- start ----------
+  $('q-staff').value = localStorage.getItem('quote_staff') || '';
+  $('q-terms').value = DEFAULT_TERMS.replace('{days}', 30);
+  $('q-staff').addEventListener('input', e => { localStorage.setItem('quote_staff', e.target.value.trim()); render(); });
+  $('q-days').addEventListener('input', () => {
+    // keep the "ยืนได้ X วัน" term in step with the days box while it still has the default wording
+    const d = Math.max(1, Math.round(num($('q-days').value)) || 30);
+    $('q-terms').value = $('q-terms').value.replace(/ราคานี้ยืนได้ \d+ วัน/, `ราคานี้ยืนได้ ${d} วัน`);
+    render();
+  });
+  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-terms'].forEach(id => $(id).addEventListener('input', render));
+  $('p-search').addEventListener('input', searchProducts);
+  window.addEventListener('beforeprint', () => { if (!quoteNo) newQuote(); });
+  if (document.fonts) document.fonts.ready.then(fitSheet);
+  if (sb) checkAccess(); else $('login-view').hidden = false;
+</script>
+</body>
+</html>

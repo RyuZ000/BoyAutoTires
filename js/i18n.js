@@ -18,6 +18,7 @@ const translations = {
         staff_login: "พนักงาน",
         staff_admin: "แผงควบคุม",
         staff_logout: "ออกจากระบบ",
+        admin_quote: "ใบเสนอราคา",
         staff_back: "← กลับหน้าเว็บ",
 
         tagline: "จำหน่ายล้อแม็ก-ยางรถยนต์ โช้คสตรัท สปริงโหลด ช่วงล่างครบวงจร",
@@ -435,6 +436,7 @@ const translations = {
         staff_login: "Staff",
         staff_admin: "Admin Panel",
         staff_logout: "Log out",
+        admin_quote: "Quotation",
         staff_back: "← Back to site",
 
         tagline: "Alloy wheels, tires, struts, lowering springs & full suspension service",
