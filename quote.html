@@ -208,9 +208,9 @@
 
     <div class="card">
       <h2>รายการ</h2>
-      <p class="hint">พิมพ์ชื่อหรือไซส์ในช่องค้นหา แล้วแตะ/คลิกสินค้าเพื่อเพิ่ม ราคาจะดึงจากหน้าเว็บมาให้ (แก้ได้) หรือกด "เพิ่มรายการเอง" สำหรับค่าแรง ตั้งศูนย์ ถ่วงล้อ ฯลฯ</p>
+      <p class="hint">พิมพ์ชื่อ ไซส์ ขอบ หรือ PCD ในช่องค้นหา (เช่น ล้อ 20, 6139.7, 2656518) แล้วแตะ/คลิกสินค้าเพื่อเพิ่ม ราคาจะดึงจากหน้าเว็บมาให้ (แก้ได้) หรือกด "เพิ่มรายการเอง" สำหรับค่าแรง ตั้งศูนย์ ถ่วงล้อ ฯลฯ</p>
       <div class="search">
-        <input class="field" id="p-search" type="search" placeholder="ค้นหาสินค้าในร้าน เช่น 265/65R17, Fortuner" autocomplete="off" aria-label="ค้นหาสินค้าในร้าน">
+        <input class="field" id="p-search" type="search" placeholder="ค้นหา เช่น ล้อ 20, 6139.7, 2656518, Fortuner" autocomplete="off" aria-label="ค้นหาสินค้าในร้าน">
         <div class="results" id="p-results" hidden></div>
       </div>
       <div id="items"></div>
@@ -291,6 +291,8 @@
 
 <script src="js/vendor/supabase-2.117.3.js"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/search.js"></script>
+<script src="js/wheel-size.js"></script>
 <script>
   const DEFAULT_TERMS = 'ราคานี้ยืนได้ {days} วัน นับจากวันที่ในใบเสนอราคา\nราคาอาจเปลี่ยนตามสต็อกสินค้าหากเลยวันที่กำหนดยื่นใบเสอนราคานี้ กรุณายืนยันก่อนเข้ารับบริการ';
   const UNIT = { tires: 'เส้น', wheels: 'วง', shock: 'ชุด', brake: 'ชุด', other: 'ชิ้น' };
@@ -373,23 +375,44 @@
   // ---------- product search ----------
   async function loadProducts() {
     if (products) return;
-    const { data, error } = await sb.from('products').select('name,model,size,price,category').order('category');
+    const { data, error } = await sb.from('products').select('name,model,size,series,color,price,category').order('category');
     products = error ? [] : data;
   }
   const fullName = p => p.model && !p.name.toLowerCase().includes(p.model.toLowerCase()) ? `${p.name} ${p.model}` : p.name;
+  // Search works like the shop pages (js/search.js): case, spaces and - _ . / are ignored,
+  // every word must match, and a word of only digits is also matched against the size's
+  // digits ("2656018" finds 265/60R18, "6139.7" finds 6H139.7). A 2-digit word that is a
+  // rim size ("20") puts wheels/tires of that rim first.
+  const CAT_WORDS = { wheels: 'ล้อ ล้อแม็ก แม็ก wheel', tires: 'ยาง tire', shock: 'โช้ค โช๊ค โช้คอัพ shock', brake: 'เบรก เบรค brake', other: 'สินค้าอื่น อุปกรณ์ other' };
+  const CAT_ORDER = ['wheels', 'tires', 'shock', 'brake', 'other'];
+  const SEARCH_LIMIT = 50;
+  function rimsOf(p) {
+    if (p.category === 'wheels') return parseWheelSize(p.size).rims;
+    if (p.category === 'tires') { const m = String(p.size || '').match(/R\s*(\d{2})/i); return m ? [m[1]] : []; }
+    return [];
+  }
+  function quoteMatches(p, words) {
+    const text = [p.name, p.model, p.size, p.series, p.color, CAT_WORDS[p.category]].filter(Boolean).join(' ');
+    const sizeDigits = String(p.size || '').replace(/\D/g, '');
+    return words.every(w => textMatches(text, w)
+      || (/^[\d\s\/\-rhx.]+$/i.test(w) && w.replace(/\D/g, '') !== '' && sizeDigits.includes(w.replace(/\D/g, ''))));
+  }
   function searchProducts() {
     const q = $('p-search').value.trim().toLowerCase();
     const box = $('p-results');
     if (!q) { box.hidden = true; return; }
     const words = q.split(/\s+/);
-    const hits = (products || []).filter(p => {
-      const hay = `${p.name} ${p.model || ''} ${p.size || ''}`.toLowerCase();
-      const flat = hay.replace(/[\s\/\-]/g, '');
-      return words.every(w => hay.includes(w) || flat.includes(w.replace(/[\s\/\-]/g, '')));
-    }).slice(0, 30);
+    const rimWords = words.filter(w => /^\d{2}$/.test(w));
+    const rank = p => (rimWords.length && rimsOf(p).some(r => rimWords.includes(r)) ? 0 : 1);
+    const all = (products || []).filter(p => quoteMatches(p, words))
+      .sort((a, b) => rank(a) - rank(b) || CAT_ORDER.indexOf(a.category) - CAT_ORDER.indexOf(b.category)
+        || fullName(a).localeCompare(fullName(b), 'en') || String(a.size || '').localeCompare(String(b.size || '')));
+    const hits = all.slice(0, SEARCH_LIMIT);
     box.hidden = false;
     window.__hits = hits;
-    box.innerHTML = hits.length ? hits.map((p, i) => `
+    const head = all.length > SEARCH_LIMIT
+      ? `<div class="res-empty">เจอ ${all.length} รายการ โชว์ ${SEARCH_LIMIT} อันแรก · พิมพ์เพิ่มให้แคบลง เช่น "ล้อ 20 6139.7"</div>` : '';
+    box.innerHTML = hits.length ? head + hits.map((p, i) => `
       <button type="button" class="res" onclick="pickProduct(${i})">
         <span>${esc(fullName(p))}<small>${esc(p.size || '')}</small></span>
         <span class="p">${num(p.price) ? money(num(p.price)) : 'ไม่มีราคาในเว็บ'}</span>
