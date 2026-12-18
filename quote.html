@@ -363,16 +363,17 @@
   // ---------- product search ----------
   async function loadProducts() {
     if (products) return;
-    const { data, error } = await sb.from('products').select('name,size,price,category').order('category');
+    const { data, error } = await sb.from('products').select('name,model,size,price,category').order('category');
     products = error ? [] : data;
   }
+  const fullName = p => p.model && !p.name.toLowerCase().includes(p.model.toLowerCase()) ? `${p.name} ${p.model}` : p.name;
   function searchProducts() {
     const q = $('p-search').value.trim().toLowerCase();
     const box = $('p-results');
     if (!q) { box.hidden = true; return; }
     const words = q.split(/\s+/);
     const hits = (products || []).filter(p => {
-      const hay = `${p.name} ${p.size || ''}`.toLowerCase();
+      const hay = `${p.name} ${p.model || ''} ${p.size || ''}`.toLowerCase();
       const flat = hay.replace(/[\s\/\-]/g, '');
       return words.every(w => hay.includes(w) || flat.includes(w.replace(/[\s\/\-]/g, '')));
     }).slice(0, 30);
@@ -380,14 +381,15 @@
     window.__hits = hits;
     box.innerHTML = hits.length ? hits.map((p, i) => `
       <button type="button" class="res" onclick="pickProduct(${i})">
-        <span>${esc(p.name)}<small>${esc(p.size || '')}</small></span>
-        <span class="p">${num(p.price) ? money(num(p.price)) : 'ไม่มีราคา'}</span>
+        <span>${esc(fullName(p))}<small>${esc(p.size || '')}</small></span>
+        <span class="p">${num(p.price) ? money(num(p.price)) : 'ไม่มีราคาในเว็บ'}</span>
       </button>`).join('') : '<div class="res-empty">ไม่เจอสินค้า ลองคำอื่น หรือกด "เพิ่มรายการเอง"</div>';
   }
   function pickProduct(i) {
     const p = window.__hits[i];
     const isTireOrWheel = p.category === 'tires' || p.category === 'wheels';
-    addItem({ name: p.name + (p.size && !p.name.includes(p.size) ? ' ' + p.size : ''), qty: isTireOrWheel ? 4 : 1, unit: UNIT[p.category] || 'ชิ้น', price: num(p.price) || '' });
+    // tires/wheels: add the size to the name; for shocks the size field is only the series label
+    addItem({ name: fullName(p) + (isTireOrWheel && p.size && !p.name.includes(p.size) ? ' ' + p.size : ''), qty: isTireOrWheel ? 4 : 1, unit: UNIT[p.category] || 'ชิ้น', price: num(p.price) || '' });
     $('p-search').value = '';
     $('p-results').hidden = true;
   }
