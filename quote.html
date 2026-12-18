@@ -127,6 +127,8 @@
   .totals tr.disc td:last-child { color:#c0392b; }
   .totals tr.grand td { background:#0a0a0b; color:#fff; font-family:'Kanit',sans-serif; font-weight:500; font-size:16px; padding:9px 8px; }
   .totals tr.grand td:last-child { color:#4cb8ff; }
+  .totals tr.dep td { padding-top:8px; }
+  .totals tr.rest td { border-top:1px solid #d5d8dc; font-weight:700; }
   .sign { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:34px; text-align:center; font-size:12.5px; color:#444; }
   .sign .who { color:#777; font-size:12px; }
   .sign .nm { font-family:'Kanit',sans-serif; font-weight:500; font-size:15px; color:#1a1a1d; margin:6px 0 2px; border-bottom:1px solid #ddd; padding-bottom:6px; min-height:30px; }
@@ -215,6 +217,9 @@
       <button type="button" class="btn btn-block" style="margin-top:10px" onclick="addItem({})">+ เพิ่มรายการเอง</button>
       <label for="q-disc" style="margin-top:14px">ส่วนลด (บาท)</label>
       <input class="field" id="q-disc" type="number" inputmode="decimal" min="0" placeholder="0">
+      <label for="q-dep" style="margin-top:14px">มัดจำ (บาท)</label>
+      <input class="field" id="q-dep" type="number" inputmode="decimal" min="0" placeholder="0">
+      <p class="hint">ใส่ยอดมัดจำ ใบจะแสดง "มัดจำ" กับ "คงเหลือชำระ" ใต้ยอดรวม · เว้นว่างถ้าไม่มีมัดจำ</p>
     </div>
 
     <div class="card">
@@ -270,6 +275,8 @@
             <tr><td>รวมเป็นเงิน</td><td id="s-sub"></td></tr>
             <tr class="disc" id="s-disc-row"><td>ส่วนลด</td><td id="s-disc"></td></tr>
             <tr class="grand"><td>รวมทั้งสิ้น</td><td id="s-total"></td></tr>
+            <tr class="dep" id="s-dep-row"><td>มัดจำ</td><td id="s-dep"></td></tr>
+            <tr class="rest" id="s-rest-row"><td>คงเหลือชำระ</td><td id="s-rest"></td></tr>
           </table>
         </div>
         <div class="sign">
@@ -435,6 +442,10 @@
     $('s-disc').textContent = '-' + money(disc);
     $('s-total').textContent = money(total);
     $('s-words').textContent = `(${bahtText(total)})`;
+    const dep = Math.min(Math.max(num($('q-dep').value), 0), total);
+    $('s-dep-row').hidden = $('s-rest-row').hidden = !dep;
+    $('s-dep').textContent = money(dep);
+    $('s-rest').textContent = money(total - dep);
 
     const terms = $('q-terms').value.split('\n').map(s => s.trim()).filter(Boolean);
     $('s-terms').innerHTML = terms.length ? `<h3>เงื่อนไข</h3><ol>${terms.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
@@ -462,7 +473,7 @@
     }
     clearTimeout(clearTimer);
     b.classList.remove('armed'); b.textContent = 'ล้างข้อมูล';
-    ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','p-search'].forEach(id => $(id).value = '');
+    ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','p-search'].forEach(id => $(id).value = '');
     $('q-days').value = 30;
     $('q-terms').value = DEFAULT_TERMS.replace('{days}', 30);
     items = []; renderItems(); $('p-results').hidden = true;
@@ -505,7 +516,7 @@
     $('q-terms').value = $('q-terms').value.replace(/ราคานี้ยืนได้ \d+ วัน/, `ราคานี้ยืนได้ ${d} วัน`);
     render();
   });
-  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-terms','q-date'].forEach(id => $(id).addEventListener('input', render));
+  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','q-terms','q-date'].forEach(id => $(id).addEventListener('input', render));
   $('p-search').addEventListener('input', searchProducts);
   window.addEventListener('beforeprint', () => { if (!quoteNo) newQuote(); });
   if (document.fonts) document.fonts.ready.then(fitSheet);
