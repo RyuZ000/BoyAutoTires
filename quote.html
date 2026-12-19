@@ -51,6 +51,9 @@
   label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
   .field { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 11px; font-size:16px; }
   .field:focus { outline:none; border-color:var(--accent); }
+  /* iPhone Safari gives date inputs a fixed native width that overflows the card */
+  input[type="date"].field { -webkit-appearance:none; appearance:none; display:block; min-width:0; max-width:100%; min-height:44px; }
+  input[type="date"].field::-webkit-date-and-time-value { text-align:left; }
   textarea.field { resize:vertical; min-height:64px; line-height:1.5; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:8px; padding:10px 14px; cursor:pointer; font-size:15px; }
