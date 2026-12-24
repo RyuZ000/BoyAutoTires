@@ -19,7 +19,7 @@
 /*
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
