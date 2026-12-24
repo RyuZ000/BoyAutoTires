@@ -13,13 +13,12 @@
 #   frames from boyautotires.com itself still work
 # - browsers always use HTTPS, never guess file types, send only the domain name to other sites,
 #   and pages may not use the camera, microphone or location
-# - Report-Only policy (2026-12-25): the places this site may load code, photos and data from.
-#   It blocks NOTHING yet, it only writes a warning in the browser console (F12). A new outside
-#   service (map, chat, analytics) must be added to the list before this is ever switched on.
+# - Content-Security-Policy (blocking since 2026-12-25): the only places this site may load code,
+#   photos and data from. A new outside service (map, chat, analytics, video embed) will NOT work
+#   until its address is added to the list below.
 /*
   X-Frame-Options: SAMEORIGIN
-  Content-Security-Policy: frame-ancestors 'self'
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/ https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://cloudflareinsights.com https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: frame-ancestors 'self'; default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/ https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://cloudflareinsights.com https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
