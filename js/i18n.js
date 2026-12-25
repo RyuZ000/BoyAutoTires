@@ -856,13 +856,37 @@ const translations = {
     }
 };
 
-// Some phone browsers (Facebook / LINE in-app, Safari with cookies blocked, private mode)
-// throw on any localStorage access. Fall back to memory so the page still translates.
+// The chosen language is kept in a first-party cookie, "site_lang" (th / en). It holds nothing
+// about the visitor and is only set once they have picked a language. Some phone browsers
+// (Facebook / LINE in-app, cookies blocked, private mode) refuse it: memoryLang then keeps
+// the choice for the current page, so the page still translates.
 let memoryLang = null;
+
+function readLangCookie() {
+    try { return (document.cookie.match(/(?:^|;\s*)site_lang=(th|en)(?:;|$)/) || [])[1] || null; }
+    catch (e) { return null; }
+}
+
+function saveLangCookie(lang) {
+    const secure = location.protocol === 'https:' ? '; Secure' : ''; // local testing runs on http
+    try { document.cookie = `site_lang=${lang}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`; }
+    catch (e) { /* cookies blocked */ }
+}
+
+// Once per page: carry over the choice saved in localStorage before 2026-12-26, then delete that
+// copy. Saving again also renews the cookie (Safari drops script-made cookies after 7 days).
+(function restoreLang() {
+    let old = null;
+    try { old = localStorage.getItem('site_lang'); } catch (e) { /* storage blocked */ }
+    const lang = readLangCookie() || (old === 'th' || old === 'en' ? old : null);
+    if (lang) { memoryLang = lang; saveLangCookie(lang); }
+    if (old !== null && (!lang || readLangCookie())) {
+        try { localStorage.removeItem('site_lang'); } catch (e) { /* storage blocked */ }
+    }
+})();
+
 function getLang() {
-    if (memoryLang) return memoryLang; // the language picked on this page wins, even if saving it failed
-    try { return localStorage.getItem('site_lang') || 'th'; }
-    catch (e) { return memoryLang || 'th'; }
+    return memoryLang || readLangCookie() || 'th'; // the language picked on this page wins
 }
 
 function t(key) {
@@ -899,7 +923,7 @@ function setLanguage(lang) {
     // where it was, now and once more after the new cards have been laid out.
     const x = window.scrollX, y = window.scrollY;
     memoryLang = lang;
-    try { localStorage.setItem('site_lang', lang); } catch (e) { /* storage blocked */ }
+    saveLangCookie(lang);
     applyTranslations();
     if (typeof onLanguageChange === 'function') onLanguageChange(lang);
     const restore = () => { if (window.scrollY !== y) window.scrollTo(x, y); };
