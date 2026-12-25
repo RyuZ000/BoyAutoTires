@@ -15,8 +15,8 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/translate') return translate(request, env);
     if (url.pathname.startsWith('/img/')) return cachedImage(request, url, ctx);
-    if (url.pathname === '/blog' && url.searchParams.get('a')) return blogArticle(request, env, url);
-    if (CATEGORY_BY_PATH[url.pathname] && url.searchParams.get('p')) return productPage(request, env, url);
+    if (url.pathname === '/blog') return url.searchParams.get('a') ? blogArticle(request, env, url) : blogList(request, env, url);
+    if (CATEGORY_BY_PATH[url.pathname]) return url.searchParams.get('p') ? productPage(request, env, url) : productList(request, env, url);
     if (url.pathname === '/sitemap.xml') return sitemap(request, env, url);
     return env.ASSETS.fetch(request);
   },
@@ -104,18 +104,49 @@ async function supabaseRows(query) {
 }
 
 const ORIGIN = 'https://boyautotires.com';
+
+// ---------- page content for bots that don't run JavaScript ----------
+// Products and articles are drawn by js/products.js and js/posts.js. Google runs that code, but
+// ChatGPT and most other AI crawlers don't: they saw empty pages. So the same content is also
+// written into the HTML here (in Thai, same markup and classes as the JS), and the JS replaces it
+// once it has loaded the fresh rows. If you change a card in the JS, change it here too.
+const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const bySortOrder = (a, b) => (a.sort_order ?? Infinity) - (b.sort_order ?? Infinity) || 0;
+const newestFirst = (a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''));
+const thaiDate = v => new Date(v).toLocaleDateString('th-TH',
+  { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' });
+// "/img/..." address of an uploaded photo, and of its small copy (same rules as js/supabase-config.js)
+const sitePhoto = u => (u && u.startsWith(STORAGE_PREFIX) ? '/img/' + u.slice(STORAGE_PREFIX.length) : u || '');
+const siteThumb = u => (u && u.startsWith(STORAGE_PREFIX) ? sitePhoto(u).replace(/\.(jpe?g|png|webp)$/i, '.thumb.$1') : u || '');
+const photosOf = p => (p.image_urls && p.image_urls.length ? p.image_urls : [p.image_url]).filter(Boolean);
+
+// The static page without its cache tag: the tag stays the same when only the products or
+// articles change, so browsers and crawlers would keep an old copy.
+async function pageFor(request, env, url) {
+  const headers = new Headers(request.headers);
+  headers.delete('If-None-Match');
+  headers.delete('If-Modified-Since');
+  const page = await env.ASSETS.fetch(new Request(new URL(url.pathname, url), { method: request.method, headers }));
+  const out = new Response(page.body, page);
+  out.headers.delete('ETag');
+  out.headers.delete('Last-Modified');
+  return out;
+}
+
+// Rows for a page; an empty list when Supabase can't be reached (the JS then shows its own message)
+const rowsOrNone = query => supabaseRows(query).catch(() => []);
 const oneLine = (text, max) => {
   const t = String(text || '').replace(/\s+/g, ' ').trim();
   return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t;
 };
 
 // /blog?a=<id>: blog.html with the article's canonical URL, <title>, description and
-// share image, plus BlogPosting data. The page itself still renders the article in JS.
+// share image, BlogPosting data and the article text (js/posts.js draws it again with its buttons).
 async function blogArticle(request, env, url) {
-  const page = await env.ASSETS.fetch(new Request(new URL('/blog', url), request));
+  const page = await pageFor(request, env, url);
   const id = url.searchParams.get('a');
   if (!/^[0-9a-f-]{36}$/i.test(id)) return page;
-  const [post] = await supabaseRows(
+  const [post] = await rowsOrNone(
     `posts?select=id,title,body,image_urls,created_at&type=eq.blog&id=eq.${id}`);
   if (!post) return page;
 
@@ -141,6 +172,49 @@ async function blogArticle(request, env, url) {
     .on('meta[property="og:image"]', { element: e => { if (image) e.setAttribute('content', image); } })
     .on('title', { element: e => e.setInnerContent(title) })
     .on('head', { element: e => e.append(`<script type="application/ld+json">${ld}</script>`, { html: true }) })
+    .on('.page-hero', { element: e => e.setAttribute('hidden', '') })
+    .on('#posts-empty h2, #posts-empty p', { element: e => e.setInnerContent('') })
+    .on('#posts-list', { element: e => {
+      e.setAttribute('class', 'blog-article-wrap');
+      e.setInnerContent(`
+        <a class="blog-back" href="/blog">← บทความทั้งหมด</a>
+        <article class="blog-article">
+          ${image ? `<div class="post-cover"><img src="${esc(sitePhoto(image))}" alt="${esc(post.title)}"></div>` : ''}
+          <div class="post-content">
+            <div class="post-meta"><time>${thaiDate(post.created_at)}</time></div>
+            <h1>${esc(post.title)}</h1>
+            ${post.body ? `<p class="post-text">${esc(post.body)}</p>` : ''}
+          </div>
+        </article>`, { html: true });
+    } })
+    .transform(page);
+}
+
+// /blog: the list of articles, each with its full text (CSS cuts it to a short teaser)
+async function blogList(request, env, url) {
+  const [page, rows] = await Promise.all([
+    pageFor(request, env, url),
+    rowsOrNone('posts?select=id,title,body,image_urls,created_at,ends_on,sort_order&type=eq.blog'),
+  ]);
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+  const posts = rows.filter(p => !p.ends_on || p.ends_on >= today).sort((a, b) => bySortOrder(a, b) || newestFirst(a, b));
+  if (!posts.length) return page;
+  const cards = posts.map(p => {
+    const cover = (p.image_urls || [])[0];
+    return `
+      <a class="blog-card" href="/blog?a=${p.id}">
+        <div class="blog-card-img">${cover ? `<img src="${esc(siteThumb(cover))}" alt="" loading="lazy">` : ''}</div>
+        <div class="blog-card-body">
+          <time>${thaiDate(p.created_at)}</time>
+          <h2>${esc(p.title)}</h2>
+          ${p.body ? `<p>${esc(p.body)}</p>` : ''}
+          <span class="blog-card-more">อ่านต่อ →</span>
+        </div>
+      </a>`;
+  }).join('');
+  return new HTMLRewriter()
+    .on('#posts-empty h2, #posts-empty p', { element: e => e.setInnerContent('') })
+    .on('#posts-list', { element: e => { e.setAttribute('class', 'blog-grid'); e.setInnerContent(cards, { html: true }); } })
     .transform(page);
 }
 
@@ -227,12 +301,12 @@ const imgUrl = u => (u && u.startsWith(STORAGE_PREFIX) ? `${ORIGIN}/img/${u.slic
 // /tires?p=<id>: the category page with the product's canonical URL, title,
 // description, share image and Product data (name, photo, price, stock).
 async function productPage(request, env, url) {
-  const page = await env.ASSETS.fetch(new Request(new URL(url.pathname, url), request));
+  const page = await pageFor(request, env, url);
   const id = url.searchParams.get('p');
   const category = CATEGORY_BY_PATH[url.pathname];
   if (!/^[0-9a-f-]{36}$/i.test(id)) return page;
-  const [p] = await supabaseRows(
-    `products?select=id,category,name,series,model,size,color,description,price,in_stock,image_url,image_urls&id=eq.${id}`);
+  const [p] = await rowsOrNone(
+    `products?select=id,category,name,series,model,size,color,description,price,in_stock,image_url,image_urls,vehicle_type&id=eq.${id}`);
   if (!p || p.category !== category) return page;
 
   const link = `${ORIGIN}${url.pathname}?p=${p.id}`;
@@ -240,7 +314,7 @@ async function productPage(request, env, url) {
   const title = `${name} - ${CATEGORY_TH[category]} บางใหญ่ | BoyAutoTires`;
   const priceText = p.price != null ? `ราคา ${Number(p.price).toLocaleString('en-US')} บาท` : 'สอบถามราคา';
   const desc = oneLine(`${name} ${priceText} ${p.description || ''} ที่ร้าน BoyAutoTires ถ.กาญจนาภิเษก บางใหญ่ นนทบุรี`, 155);
-  const images = (p.image_urls && p.image_urls.length ? p.image_urls : [p.image_url]).filter(Boolean).map(imgUrl);
+  const images = photosOf(p).map(imgUrl);
   const ld = JSON.stringify({
     '@context': 'https://schema.org', '@type': 'Product',
     name, url: link, ...(images.length ? { image: images } : {}),
@@ -265,5 +339,79 @@ async function productPage(request, env, url) {
     .on('title', { element: e => e.setInnerContent(title) })
     // Google rejects Product data without offers/review/rating, so price-on-request items get none.
     .on('head', { element: e => { if (p.price != null) e.append(`<script type="application/ld+json">${ld}</script>`, { html: true }); } })
+    .on('.page-hero', { element: e => e.setAttribute('hidden', '') })
+    .on('main.shop', { element: e => {
+      e.setAttribute('class', `${e.getAttribute('class')} showing-product`);
+      e.append(productDetailHtml(p, url.pathname, name), { html: true });
+    } })
+    .transform(page);
+}
+
+// ---------- product HTML (same markup as js/products.js) ----------
+const CHAT_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>';
+const NAV_TH = { tires: 'ยาง', wheels: 'ล้อแม็ก', shock: 'โช้คอัพ', brake: 'เบรก', other: 'สินค้าอื่นๆ' };
+const priceHtml = p => (p.price != null ? `฿${Number(p.price).toLocaleString('en-US')}` : '');
+const stockHtml = p => `<span class="product-stock ${p.in_stock ? '' : 'stock-out'}">${p.in_stock ? 'มีสินค้า' : 'สินค้าหมด'}</span>`;
+const productFacts = (p, heading) => {
+  const line = [p.series, p.model].filter(Boolean).join(' · ');
+  return `
+        ${p.size ? `<span class="product-size-badge">${esc(p.size).replace(/\//g, '/<wbr>')}</span>` : ''}
+        ${p.category === 'tires' && p.vehicle_type === 'ev' ? '<span class="product-ev-badge">ใส่ EV ได้</span>' : ''}
+        <${heading}>${esc(p.name)}</${heading}>
+        ${line ? `<p class="product-model">${esc(line)}</p>` : ''}
+        ${p.color ? `<p class="product-color">สีล้อ: ${esc(p.color)}</p>` : ''}`;
+};
+
+function productDetailHtml(p, path, name) {
+  const photo = photosOf(p)[0];
+  return `
+      <div id="product-detail" class="blog-article-wrap product-detail">
+      <a class="blog-back" href="${path}">← กลับไปหน้า ${NAV_TH[p.category]}</a>
+      <article class="blog-article">
+        ${photo ? `<div class="post-cover"><img src="${esc(sitePhoto(photo))}" alt="${esc(name)}"></div>` : ''}
+        <div class="post-content">${productFacts(p, 'h1')}
+          <div class="product-footer product-detail-price">
+            <span class="product-price ${p.price != null ? '' : 'ask'}">${priceHtml(p) || 'สอบถามราคา'}</span>
+            ${stockHtml(p)}
+          </div>
+          ${p.description ? `<p class="post-text">${esc(p.description)}</p>` : ''}
+        </div>
+      </article>
+      </div>`;
+}
+
+// /tires, /alloywheel, ...: every product of the category as a card, in the order the JS uses.
+async function productList(request, env, url) {
+  const category = CATEGORY_BY_PATH[url.pathname];
+  if (url.searchParams.get('q')) return pageFor(request, env, url); // a search: the JS shows only the matches
+  const [page, rows] = await Promise.all([
+    pageFor(request, env, url),
+    rowsOrNone(`products?select=id,category,name,series,model,size,color,description,price,in_stock,image_url,image_urls,vehicle_type,sort_order,created_at&category=eq.${category}`),
+  ]);
+  if (!rows.length) return page;
+  const bySize = (a, b) => (a.size || '').localeCompare(b.size || '', undefined, { numeric: true, sensitivity: 'base' });
+  const products = rows.sort(newestFirst).sort((a, b) => {
+    const placed = a.sort_order != null || b.sort_order != null;
+    return (placed && bySortOrder(a, b)) || (placed ? 0 : category === 'tires' ? bySize(a, b) : 0);
+  });
+  const cards = products.map(p => {
+    const photos = photosOf(p);
+    return `
+    <article id="product-${p.id}" class="product-card ${p.in_stock ? '' : 'out-of-stock'}">
+      <a class="product-card-link" href="${url.pathname}?p=${p.id}" aria-label="${esc(p.name)}"></a>
+      ${photos.length ? `<div class="product-img-btn"><img src="${esc(siteThumb(photos[0]))}" alt="${esc(p.name)}" loading="lazy"></div>` : '<div class="product-noimg">ไม่มีรูป</div>'}
+      <div class="product-body">${productFacts(p, 'h3')}
+        ${p.description ? `<p class="product-desc">${esc(p.description)}</p>` : ''}
+        <div class="product-footer">
+          ${p.price != null ? `<span class="product-price">${priceHtml(p)}</span>` : ''}
+          ${stockHtml(p)}
+        </div>
+        <a class="product-ask" href="https://m.me/BOYAUTOTIRES" target="_blank" rel="noopener">${CHAT_ICON}<span class="lg">ถามราคาใน Messenger</span><span class="sm">ถามราคา</span></a>
+      </div>
+    </article>`;
+  }).join('');
+  return new HTMLRewriter()
+    .on('#shop-count', { element: e => e.setInnerContent(`${products.length} รายการ`) })
+    .on('#products-grid', { element: e => e.setInnerContent(cards, { html: true }) })
     .transform(page);
 }

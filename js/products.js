@@ -227,7 +227,20 @@ function initProductPage(category, defaultSort, options = {}) {
 
   async function fetchProducts() {
     const grid = document.getElementById('products-grid');
-    grid.innerHTML = `<p class="products-status">${t('products_loading')}</p>`;
+    // worker.js already put the products in the page, in Thai: keep them on screen while the
+    // fresh list loads. In English, go back to the loading text instead of flashing Thai.
+    const isEnglish = getLang() === 'en';
+    const dropServerProduct = () => {
+      const detail = document.getElementById('product-detail');
+      if (!detail) return;
+      detail.remove();
+      document.querySelector('main.shop').classList.remove('showing-product');
+      document.querySelector('.page-hero').hidden = false;
+    };
+    if (isEnglish) dropServerProduct();
+    if (isEnglish || !grid.children.length) {
+      grid.innerHTML = `<p class="products-status">${t('products_loading')}</p>`;
+    }
 
     const { data, error } = await sbLoad(() => sb
       .from('products')
@@ -236,7 +249,7 @@ function initProductPage(category, defaultSort, options = {}) {
       .order('created_at', { ascending: false }));
 
     if (error) {
-      grid.innerHTML = loadErrorHtml(error, 'location.reload()');
+      grid.innerHTML = loadErrorHtml(error, 'location.reload()'); // a product page keeps worker.js's copy
       console.error('initProductPage error:', error);
       return;
     }
@@ -246,7 +259,7 @@ function initProductPage(category, defaultSort, options = {}) {
     if (options.onLoad) options.onLoad(allProducts);
     detailProduct = productId ? allProducts.find(p => String(p.id) === productId) : null;
     if (detailProduct) renderProductDetail(detailProduct, allProducts);
-    else render();
+    else { dropServerProduct(); render(); } // e.g. the product was deleted a moment ago
   }
 
   // must run before render so the search sees the formatted size

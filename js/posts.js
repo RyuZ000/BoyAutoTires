@@ -118,8 +118,11 @@ function initPostsPage(type) {
 
   window.onLanguageChange = render;
   document.addEventListener('DOMContentLoaded', async () => {
+    // worker.js already put the articles in the page, in Thai; don't flash Thai text in English
+    if (getLang() === 'en') document.getElementById('posts-list').innerHTML = '';
     const { data, error } = await sbLoad(() => sb.from('posts').select('*').eq('type', type));
     if (error) console.error('posts error:', error);
+    if (error && document.getElementById('posts-list').children.length) return; // keep worker.js's copy
     posts = data || []; // on an error the page just shows its "nothing yet" box
     render();
   });
