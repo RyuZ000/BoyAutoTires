@@ -232,3 +232,30 @@ function renderSiteFooter() {
 
 renderSiteHeader();
 renderSiteFooter();
+
+// "People on the site now" in the admin page (worker.js /api/online): tell the server this page
+// is on screen. The id is random and is forgotten when the tab closes. Signed-in staff and
+// automated browsers are not counted.
+(function countVisitor() {
+  let id = null;
+  const isStaff = () => {
+    try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); }
+    catch (e) { return false; }
+  };
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  try { id = sessionStorage.getItem('visit_id'); } catch (e) { /* storage blocked */ }
+  if (!id) {
+    id = newId();
+    try { sessionStorage.setItem('visit_id', id); } catch (e) { /* storage blocked */ }
+  }
+  let last = 0;
+  const ping = () => {
+    if (document.visibilityState !== 'visible' || navigator.webdriver || isStaff()) return;
+    if (Date.now() - last < 40000) return; // switching tabs back and forth
+    last = Date.now();
+    fetch('/api/online', { method: 'POST', body: id }).catch(() => {});
+  };
+  ping();
+  setInterval(ping, 45000);
+  document.addEventListener('visibilitychange', ping);
+})();

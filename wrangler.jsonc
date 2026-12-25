@@ -16,6 +16,9 @@
   },
   // Workers AI, used by /api/translate in worker.js
   "ai": { "binding": "AI" },
+  // "people on the site now" in the admin page: OnlineCounter in worker.js, used by /api/online
+  "durable_objects": { "bindings": [{ "name": "ONLINE", "class_name": "OnlineCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OnlineCounter"] }],
   "triggers": {
     "crons": ["0 2 * * *"]
   }

@@ -19,6 +19,9 @@ const translations = {
         staff_admin: "แผงควบคุม",
         staff_logout: "ออกจากระบบ",
         admin_quote: "ใบเสนอราคา",
+        online_label: "กำลังดูเว็บตอนนี้",
+        online_unit: "คน",
+        online_hint: "ไม่รวมพนักงานที่ล็อกอิน · อัปเดตเองทุก 20 วินาที",
         staff_back: "← กลับหน้าเว็บ",
 
         tagline: "จำหน่ายล้อแม็ก-ยางรถยนต์ โช้คสตรัท สปริงโหลด ช่วงล่างครบวงจร",
@@ -443,6 +446,9 @@ const translations = {
         staff_admin: "Admin Panel",
         staff_logout: "Log out",
         admin_quote: "Quotation",
+        online_label: "On the website now:",
+        online_unit: "",
+        online_hint: "Signed-in staff not counted · updates every 20 seconds",
         staff_back: "← Back to site",
 
         tagline: "Alloy wheels, tires, struts, lowering springs & full suspension service",

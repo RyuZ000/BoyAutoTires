@@ -122,6 +122,10 @@
     .password-toggle:hover { background: rgba(77, 163, 255, 0.12); }
 
     /* ---------------- Dashboard ---------------- */
+    .online-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin-top: 10px; font-size: 15px; }
+    .online-now strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .online-now small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+    .online-dot { width: 9px; height: 9px; border-radius: 50%; background: #2ecc71; align-self: center; }
     .dash { padding-top: 28px; padding-bottom: 60px; }
     .dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
     .dash-head h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); }
@@ -442,6 +446,13 @@
         <div>
             <h1 data-i18n="dash_title">จัดการสินค้า</h1>
             <p data-i18n="dash_sub"></p>
+            <div class="online-now">
+                <span class="online-dot" aria-hidden="true"></span>
+                <span data-i18n="online_label">กำลังดูเว็บตอนนี้</span>
+                <strong id="online-count">–</strong>
+                <span data-i18n="online_unit">คน</span>
+                <small data-i18n="online_hint">ไม่รวมพนักงานที่ล็อกอิน · อัปเดตเองทุก 20 วินาที</small>
+            </div>
         </div>
         <button type="button" class="btn btn-gold" id="add-product-btn" onclick="openAddForCurrentTab()" data-i18n="btn_add">＋ เพิ่มสินค้า</button>
     </div>
@@ -825,11 +836,34 @@
             refreshPortfolio();
             refreshPosts();
             loadStoreSwitch();
+            startOnlineCount();
         }
         else {
             showLoginCheck();
             document.getElementById('login-email').focus();
         }
+    }
+
+    // ---- People on the website now (worker.js /api/online; staff are not counted) ----
+    let onlineTimer = null;
+    async function loadOnlineCount() {
+        if (document.visibilityState !== 'visible') return;
+        const el = document.getElementById('online-count');
+        try {
+            const { data } = await sb.auth.getSession();
+            const res = await fetch('/api/online', { headers: { Authorization: `Bearer ${data.session?.access_token || ''}` } });
+            if (!res.ok) throw new Error(res.status);
+            el.textContent = (await res.json()).count;
+        } catch (err) {
+            console.error('loadOnlineCount error:', err);
+            el.textContent = '–';
+        }
+    }
+    function startOnlineCount() {
+        loadOnlineCount();
+        if (onlineTimer) return;
+        onlineTimer = setInterval(loadOnlineCount, 20000);
+        document.addEventListener('visibilitychange', loadOnlineCount);
     }
 
     // ---- Shop open/closed switch (js/store-status.js) ----

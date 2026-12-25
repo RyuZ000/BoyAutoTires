@@ -7,6 +7,8 @@
 const SUPABASE_URL = "https://bseywzhzmeiqwpdpdfei.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bqtnkrjt0Do78-7k06NY5Q_NPiaJ8Em";
 
+import { DurableObject } from 'cloudflare:workers';
+
 export default {
   // pages and files are answered by the assets layer first; anything else (e.g. a
   // missing page) falls through to here and gets the assets' normal 404.
@@ -14,6 +16,7 @@ export default {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/translate') return translate(request, env);
+    if (url.pathname === '/api/online') return online(request, env, url);
     if (url.pathname.startsWith('/img/')) return cachedImage(request, url, ctx);
     if (url.pathname === '/blog') return url.searchParams.get('a') ? blogArticle(request, env, url) : blogList(request, env, url);
     if (CATEGORY_BY_PATH[url.pathname]) return url.searchParams.get('p') ? productPage(request, env, url) : productList(request, env, url);
@@ -414,4 +417,46 @@ async function productList(request, env, url) {
     .on('#shop-count', { element: e => e.setInnerContent(`${products.length} รายการ`) })
     .on('#products-grid', { element: e => e.setInnerContent(cards, { html: true }) })
     .transform(page);
+}
+
+// ---------- people on the site now (shown in the admin page) ----------
+// js/layout.js on the public pages sends POST /api/online every 45 s while the page is on
+// screen, with a random id that lasts only as long as the browser tab. No name, IP address or
+// page is stored. GET returns { count } to signed-in staff. Staff are not counted: signed-in
+// browsers don't send, and /admin and /quote don't load layout.js.
+const ONLINE_MS = 100 * 1000; // no signal for this long = gone (one missed signal is allowed)
+
+async function online(request, env, url) {
+  const counter = env.ONLINE.get(env.ONLINE.idFromName('site'));
+  if (request.method === 'POST') {
+    if (request.headers.get('Origin') !== url.origin) return json({ error: 'Forbidden' }, 403);
+    const id = (await request.text()).slice(0, 100);
+    if (!/^[0-9a-f]{32}$/.test(id)) return json({ error: 'Bad request' }, 400);
+    await counter.seen(id);
+    return new Response(null, { status: 204 });
+  }
+  if (request.method !== 'GET') return json({ error: 'GET or POST only' }, 405);
+  const who = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: request.headers.get('Authorization') || '' },
+  });
+  if (!who.ok) return json({ error: 'Please log in again' }, 401);
+  const res = json({ count: await counter.count() });
+  res.headers.set('Cache-Control', 'no-store');
+  return res;
+}
+
+// Kept in the object's storage, not in memory: Cloudflare unloads it after a few idle seconds.
+export class OnlineCounter extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS seen (id TEXT PRIMARY KEY, at INTEGER NOT NULL) WITHOUT ROWID');
+  }
+  seen(id) {
+    this.sql.exec('DELETE FROM seen WHERE at < ?', Date.now() - ONLINE_MS);
+    this.sql.exec('INSERT INTO seen (id, at) VALUES (?1, ?2) ON CONFLICT (id) DO UPDATE SET at = ?2', id, Date.now());
+  }
+  count() {
+    return this.sql.exec('SELECT COUNT(*) AS n FROM seen WHERE at >= ?', Date.now() - ONLINE_MS).one().n;
+  }
 }
