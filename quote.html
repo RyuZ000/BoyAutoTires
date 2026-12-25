@@ -41,6 +41,7 @@
   .login { max-width:380px; margin:60px auto; padding:24px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
   .login h1 { font-family:'Kanit',sans-serif; font-weight:600; font-size:22px; margin:0 0 4px; }
   .login p { color:var(--muted); margin:0 0 18px; font-size:14px; }
+  .login-check { margin-top:16px; min-height:65px; }
   .err { color:var(--red); font-size:14px; min-height:20px; margin-top:8px; }
 
   /* ---------- form ---------- */
@@ -175,6 +176,7 @@
     <input class="field" type="email" id="login-email" autocomplete="username">
     <label for="login-password">รหัสผ่าน</label>
     <input class="field" type="password" id="login-password" autocomplete="current-password">
+    <div id="login-check" class="login-check"></div>
     <button type="submit" class="btn btn-accent btn-block" id="login-btn" style="margin-top:14px">เข้าสู่ระบบ</button>
     <div class="err" id="login-error"></div>
   </form>
@@ -296,6 +298,7 @@
 
 <script src="js/vendor/supabase-2.117.3.js"></script>
 <script src="js/supabase-config.js"></script>
+<script src="js/turnstile.js"></script>
 <script src="js/search.js"></script>
 <script src="js/wheel-size.js"></script>
 <script>
@@ -518,7 +521,7 @@
     $('app').hidden = !session;
     $('logout-link').hidden = !session;
     if (session) { loadProducts(); newQuote(); }
-    else $('login-email').focus();
+    else { showLoginCheck(); $('login-email').focus(); }
   }
   async function handleLogin(e) {
     e.preventDefault();
@@ -527,9 +530,11 @@
     err.textContent = '';
     if (!email || !password) { err.textContent = 'กรอกอีเมลและรหัสผ่าน'; return; }
     btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบ...';
-    const { error } = await sb.auth.signInWithPassword({ email, password });
+    const captchaToken = await getLoginToken(); // robot check, js/turnstile.js
+    const { error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken } });
+    resetLoginCheck();
     btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
-    if (error) { err.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'; return; }
+    if (error) { err.textContent = isLoginCheckError(error) ? 'ยืนยันว่าเป็นคนไม่สำเร็จ รอให้ช่องขึ้นเครื่องหมายถูกแล้วลองใหม่' : 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'; return; }
     checkAccess();
   }
   async function logout() { await sb.auth.signOut(); location.reload(); }

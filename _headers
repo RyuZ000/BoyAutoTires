@@ -18,7 +18,7 @@
 #   until its address is added to the list below.
 /*
   X-Frame-Options: SAMEORIGIN
-  Content-Security-Policy: frame-ancestors 'self'; default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://cloudflareinsights.com https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: frame-ancestors 'self'; default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://cloudflareinsights.com https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

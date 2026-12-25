@@ -108,7 +108,8 @@
     }
     .login-card h1 { margin: 0 0 6px; font-size: 26px; }
     .login-card p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
-    .login-card .btn { margin-top: 24px; }
+    .login-card .btn { margin-top: 16px; }
+    .login-check { margin-top: 20px; min-height: 65px; }
     .password-field { position: relative; }
     .password-field .field { padding-right: 48px; }
     .password-toggle {
@@ -429,6 +430,7 @@
             <input class="field" type="password" id="login-password" autocomplete="current-password" data-i18n-placeholder="placeholder_password">
             <button type="button" class="password-toggle" id="password-toggle" onclick="togglePassword()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
+        <div id="login-check" class="login-check"></div>
         <button type="submit" class="btn btn-gold btn-block" id="login-btn" data-i18n="btn_login">เข้าสู่ระบบ</button>
         <div class="error-msg" id="login-error"></div>
     </form>
@@ -740,6 +742,7 @@
 <script src="js/supabase-config.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/turnstile.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/store-status.js"></script>
 <script src="js/search.js"></script>
@@ -823,7 +826,10 @@
             refreshPosts();
             loadStoreSwitch();
         }
-        else document.getElementById('login-email').focus();
+        else {
+            showLoginCheck();
+            document.getElementById('login-email').focus();
+        }
     }
 
     // ---- Shop open/closed switch (js/store-status.js) ----
@@ -873,12 +879,14 @@
 
         btn.disabled = true;
         btn.textContent = t('login_loading');
-        const { error } = await sb.auth.signInWithPassword({ email, password });
+        const captchaToken = await getLoginToken(); // robot check, js/turnstile.js
+        const { error } = await sb.auth.signInWithPassword({ email, password, options: { captchaToken } });
+        resetLoginCheck();
         btn.disabled = false;
         btn.textContent = t('btn_login');
 
         if (error) {
-            errEl.textContent = t('login_error_failed');
+            errEl.textContent = t(isLoginCheckError(error) ? 'login_error_check' : 'login_error_failed');
             return;
         }
         checkAccess();

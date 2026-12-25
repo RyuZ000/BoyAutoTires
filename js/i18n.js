@@ -348,6 +348,7 @@ const translations = {
         btn_login: "เข้าสู่ระบบ",
         login_error_empty: "กรุณากรอกอีเมลและรหัสผ่าน",
         login_error_failed: "เข้าสู่ระบบไม่สำเร็จ: อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+        login_error_check: "ยืนยันว่าเป็นคนไม่สำเร็จ รอให้ช่องขึ้นเครื่องหมายถูกแล้วลองใหม่",
 
         dash_title: "จัดการสินค้า",
         dash_sub: "เลือกหมวดสินค้าด้านล่าง แล้วกดเพิ่มหรือแก้ไขได้เลย สิ่งที่บันทึกจะขึ้นบนหน้าเว็บทันที",
@@ -771,6 +772,7 @@ const translations = {
         btn_login: "Log in",
         login_error_empty: "Please enter your email and password",
         login_error_failed: "Login failed: incorrect email or password",
+        login_error_check: "Robot check failed. Wait for the tick in the box, then try again",
 
         dash_title: "Manage products",
         dash_sub: "Pick a category below, then add or edit products. Saved changes appear on the website right away.",
