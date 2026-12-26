@@ -86,6 +86,20 @@ const photoObserver = new IntersectionObserver(entries => {
     target.removeAttribute('data-src');
   });
 }, { rootMargin: '500px 0px' });
+// New cards into a list, reusing the photos already on screen, so they don't blink or load twice
+// when the fresh rows arrive (worker.js put the same cards in the page).
+function setCards(el, html) {
+  const shown = new Map([...el.querySelectorAll('img[src]')].map(img => [img.getAttribute('src'), img]));
+  el.innerHTML = html;
+  if (!shown.size) return;
+  el.querySelectorAll('img').forEach(img => {
+    const old = shown.get(img.getAttribute('src') || img.dataset.src);
+    if (!old) return;
+    shown.delete(old.getAttribute('src'));
+    old.alt = img.alt;
+    img.replaceWith(old);
+  });
+}
 function loadPhotosNearScreen(root) {
   root.querySelectorAll('img[data-src]').forEach(img => photoObserver.observe(img));
 }
@@ -101,7 +115,7 @@ function renderProductCards(data, gridId, options = {}) {
     return;
   }
 
-  grid.innerHTML = data.map((p, i) => {
+  setCards(grid, data.map((p, i) => {
     const images = getProductImages(p);
     const hasPrice = p.price !== null && p.price !== undefined && p.price !== '';
     galleryData[p.id] = { name: p.name, images };
@@ -140,7 +154,7 @@ function renderProductCards(data, gridId, options = {}) {
       </div>
     </article>
   `;
-  }).join('');
+  }).join(''));
   loadPhotosNearScreen(grid);
   markCutOffCards(grid);
 }

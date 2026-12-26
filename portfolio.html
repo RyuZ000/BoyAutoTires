@@ -98,7 +98,7 @@
                 return;
             }
 
-            grid.innerHTML = albums.map((a, n) => {
+            setCards(grid, albums.map((a, n) => {
                 const name = a.name || t('pf_no_name');
                 // the lightbox (js/products.js) pages through the album's photos and videos
                 galleryData['pf' + n] = {
@@ -121,7 +121,7 @@
                     </button>
                     <figcaption class="pf-caption">${escapeHtml(name)}</figcaption>
                 </figure>`;
-            }).join('');
+            }).join(''));
             loadPhotosNearScreen(grid);
         }
 

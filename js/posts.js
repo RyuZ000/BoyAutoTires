@@ -88,7 +88,7 @@ function initPostsPage(type) {
       document.querySelector('.page-hero').hidden = !!article;
       document.getElementById('posts-empty').hidden = !!article || live.length > 0;
       listEl.className = article ? 'blog-article-wrap' : 'blog-grid';
-      listEl.innerHTML = article ? blogArticleHtml(article) : live.map(blogCardHtml).join('');
+      setCards(listEl, article ? blogArticleHtml(article) : live.map(blogCardHtml).join(''));
       document.title = (article ? postTitle(article) : t('menu_blog')) + ' - BoyAutoTires';
       return;
     }
