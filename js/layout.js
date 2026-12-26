@@ -177,7 +177,7 @@ function renderSiteFooter() {
   const serviceItems = SITE_SERVICES
     .map(n => `<li><a href="${n.href}" data-i18n="${n.key}">${n.key}</a></li>`).join('');
   const social = SITE_SOCIAL.map(s =>
-    `<a href="${s.href}" target="_blank" rel="noopener" title="${s.title}"><img src="${s.img}" alt="${s.title}"></a>`
+    `<a href="${s.href}" target="_blank" rel="noopener" title="${s.title}"><img src="${s.img}" alt="${s.title}" width="36" height="36" loading="lazy"></a>`
   ).join('');
 
   const menuItems = SITE_NAV.filter(n => !n.product && n.page !== 'home')
@@ -193,19 +193,19 @@ function renderSiteFooter() {
           <div class="footer-social">${social}</div>
         </div>
         <div>
-          <h4 data-i18n="footer_products">สินค้า</h4>
+          <h2 class="footer-title" data-i18n="footer_products">สินค้า</h2>
           <ul>${navItems}</ul>
         </div>
         <div>
-          <h4 data-i18n="footer_services">บริการ</h4>
+          <h2 class="footer-title" data-i18n="footer_services">บริการ</h2>
           <ul>${serviceItems}</ul>
         </div>
         <div>
-          <h4 data-i18n="footer_menu">เมนู</h4>
+          <h2 class="footer-title" data-i18n="footer_menu">เมนู</h2>
           <ul>${menuItems}</ul>
         </div>
         <div>
-          <h4 data-i18n="footer_contact">ติดต่อเรา</h4>
+          <h2 class="footer-title" data-i18n="footer_contact">ติดต่อเรา</h2>
           <ul>
             <li><a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a></li>
             <li><a href="${SITE_CONTACT.line}" target="_blank" rel="noopener">${ICON_LINE}<span data-i18n="cta_line">แอด LINE</span></a></li>

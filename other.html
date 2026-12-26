@@ -20,8 +20,8 @@
     <link rel="preload" href="https://fonts.gstatic.com/s/ibmplexsansthai/v11/m8JPje1VVIzcq1HzJq2AEdo2Tj_qvLqMHdYgVcM.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/kanit/v17/nKKU-Go6G5tXcr5KPxWzVaF5NQ.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873z3bWuQ.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" as="image" href="Photo Somza/Somza8-900.webp" media="(max-width: 700px)">
-    <link rel="preload" as="image" href="Photo Somza/Somza8.webp" media="(min-width: 701px)">
+    <link rel="preload" as="image" href="Photo Somza/Somza8-900.webp" media="(max-width: 700px)" fetchpriority="high">
+    <link rel="preload" as="image" href="Photo Somza/Somza8.webp" media="(min-width: 701px)" fetchpriority="high">
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/staff.css">
     <link rel="stylesheet" href="css/site.css">
@@ -47,6 +47,7 @@
             </div>
             <span class="shop-count" id="shop-count"></span>
         </div>
+        <h2 class="sr-only" data-i18n="footer_products">สินค้า</h2>
         <div class="products-grid" id="products-grid"></div>
     </main>
 

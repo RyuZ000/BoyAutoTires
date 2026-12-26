@@ -120,7 +120,7 @@ const thaiDate = v => new Date(v).toLocaleDateString('th-TH',
   { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' });
 // "/img/..." address of an uploaded photo, and of its small copy (same rules as js/supabase-config.js)
 const sitePhoto = u => (u && u.startsWith(STORAGE_PREFIX) ? '/img/' + u.slice(STORAGE_PREFIX.length) : u || '');
-const siteThumb = u => (u && u.startsWith(STORAGE_PREFIX) ? sitePhoto(u).replace(/\.(jpe?g|png|webp)$/i, '.thumb.$1') : u || '');
+const siteThumb = u => (/Photo( |%20)Somza\/shop-banner\.jpg$/.test(u || '') ? '/Photo%20Somza/shop-banner-900.webp' : u && u.startsWith(STORAGE_PREFIX) ? sitePhoto(u).replace(/\.(jpe?g|png|webp)$/i, '.thumb.$1') : u || '');
 const photosOf = p => (p.image_urls && p.image_urls.length ? p.image_urls : [p.image_url]).filter(Boolean);
 
 // The static page without its cache tag: the tag stays the same when only the products or
@@ -202,11 +202,11 @@ async function blogList(request, env, url) {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
   const posts = rows.filter(p => !p.ends_on || p.ends_on >= today).sort((a, b) => bySortOrder(a, b) || newestFirst(a, b));
   if (!posts.length) return page;
-  const cards = posts.map(p => {
+  const cards = posts.map((p, i) => {
     const cover = (p.image_urls || [])[0];
     return `
       <a class="blog-card" href="/blog?a=${p.id}">
-        <div class="blog-card-img">${cover ? `<img src="${esc(siteThumb(cover))}" alt="" loading="lazy">` : ''}</div>
+        <div class="blog-card-img">${cover ? `<img src="${esc(siteThumb(cover))}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>` : ''}</div>
         <div class="blog-card-body">
           <time>${thaiDate(p.created_at)}</time>
           <h2>${esc(p.title)}</h2>
@@ -397,10 +397,11 @@ async function productList(request, env, url) {
     const placed = a.sort_order != null || b.sort_order != null;
     return (placed && bySortOrder(a, b)) || (placed ? 0 : category === 'tires' ? bySize(a, b) : 0);
   });
+  // the other pages have a top photo that should win, so only the wheels page (no top photo) rushes its cards
   // only the first 4 photos load with the page; js/products.js fetches the rest (data-src) near
   // the screen, same rule as photoSrc there
   const cards = products.map((p, i) => {
-    const srcAttr = (i < 2 ? 'fetchpriority="high" ' : '') + (i < 4 ? 'src' : 'data-src');
+    const srcAttr = (i < 2 && url.pathname === '/alloywheel' ? 'fetchpriority="high" ' : '') + (i < 4 ? 'src' : 'data-src');
     const photos = photosOf(p);
     return `
     <article id="product-${p.id}" class="product-card ${p.in_stock ? '' : 'out-of-stock'}">

@@ -28,11 +28,11 @@ function formatPostDate(value) {
 }
 
 // Blog card: cover, date, title and a short teaser; the whole card links to the article
-function blogCardHtml(p) {
+function blogCardHtml(p, index) {
   const cover = (p.image_urls || [])[0];
   return `
       <a class="blog-card" href="/blog?a=${encodeURIComponent(p.id)}">
-        <div class="blog-card-img">${cover ? `<img src="${escapeHtml(cdnThumb(cover))}" alt="" loading="lazy">` : `<span>${icon('file')}</span>`}</div>
+        <div class="blog-card-img">${cover ? `<img src="${escapeHtml(cdnThumb(cover))}" alt="" ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>` : `<span>${icon('file')}</span>`}</div>
         <div class="blog-card-body">
           <time>${formatPostDate(p.created_at)}</time>
           <h2>${escapeHtml(postTitle(p))}</h2>

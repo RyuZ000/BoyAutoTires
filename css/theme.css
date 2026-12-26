@@ -136,7 +136,7 @@ h3 { font-family: var(--f-head); font-weight: 600; }
 
 /* ---------- footer + floating buttons ---------- */
 .site-footer { background: #000; border-top: 4px solid var(--gold); }
-.site-footer h4 { font-family: var(--f-body, 'IBM Plex Sans Thai'), sans-serif; font-weight: 600; letter-spacing: 0; color: #fff; }
+.site-footer .footer-title { font-family: var(--f-body, 'IBM Plex Sans Thai'), sans-serif; font-weight: 600; letter-spacing: 0; color: #fff; }
 .footer-bottom { border-top-color: var(--line); }
 
 /* ============================================================
@@ -380,9 +380,9 @@ a.cat-chip { display: inline-flex; align-items: center; gap: 8px; }
 .site-footer a { color: #a1a6aa; }
 .site-footer .logo { color: #fff; }
 .site-footer a:hover { color: var(--gold); }
-.footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; color: #6b7076; letter-spacing: .04em; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; color: #8b9096; letter-spacing: .04em; }
 .footer-bottom .staff-corner { position: static; display: flex; gap: 12px; }
-.footer-bottom .staff-btn { position: static; background: none; border: 0; padding: 12px 0 12px 12px; border-radius: 0; color: #4a4f55; font-size: 12px; font-weight: 500; backdrop-filter: none; }
+.footer-bottom .staff-btn { position: static; background: none; border: 0; padding: 12px 0 12px 12px; border-radius: 0; color: #83888e; font-size: 12px; font-weight: 500; backdrop-filter: none; }
 .footer-bottom .staff-btn:hover { color: #a1a6aa; border: 0; }
 @media (max-width: 1000px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-grid > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; } }

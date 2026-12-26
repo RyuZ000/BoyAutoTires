@@ -499,6 +499,7 @@ body[data-page="brake"] .page-hero {
 /* ---------------- Portfolio page ---------------- */
 button.cat-chip { font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
 .pf-count { font-size: 12px; opacity: .7; margin-left: 4px; }
+.cat-chip.active .pf-count { opacity: 1; }
 .pf-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -610,7 +611,7 @@ button.cat-chip { font: inherit; font-weight: 600; font-size: 15px; cursor: poin
 .contact-btn.outline:hover { border-color: var(--gold); color: var(--gold); }
 .contact-btn.messenger { background: linear-gradient(45deg, #0099ff, #a033ff 60%, #ff5280 90%, #ff7061); color: #fff; }
 .contact-social { display: flex; flex-wrap: wrap; gap: 10px; }
-.contact-social img { width: 40px; height: 40px; border-radius: 10px; display: block; }
+.contact-social img { width: 40px; height: 40px; object-fit: cover; border-radius: 10px; display: block; }
 .contact-map h2 { margin: 0 0 14px; font-size: 24px; }
 .contact-map iframe {
     width: 100%;
@@ -637,14 +638,14 @@ button.cat-chip { font: inherit; font-weight: 600; font-size: 15px; cursor: poin
     grid-template-columns: 1.4fr 1fr 1fr 1fr;
     gap: 32px;
 }
-.site-footer h4 { color: #fff; font-size: 16px; margin: 0 0 14px; }
+.site-footer .footer-title { color: #fff; font-size: 16px; margin: 0 0 14px; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; }
 .site-footer li { margin-bottom: 8px; }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--gold); }
 .footer-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .footer-social a img {
-    width: 36px; height: 36px;
+    width: 36px; height: 36px; object-fit: cover;
     border-radius: 50%;
     display: block;
     transition: transform .2s;
@@ -893,5 +894,11 @@ main.container { min-height: 100vh; }
 #contact-cards:empty { min-height: 335px; }
 @media (max-width: 1000px) { #contact-cards:empty { min-height: 563px; } }
 @media (max-width: 600px) { #contact-cards:empty { min-height: 1118px; } }
-@media (max-width: 700px) { body[data-page="other"] .page-hero { background-image: linear-gradient(90deg, rgba(5,8,16,0.95) 0%, rgba(5,8,16,0.7) 100%), url('../Photo Somza/Somza8-900.webp'); } }
+@media (max-width: 700px) {
+    body[data-page="other"] .page-hero { background-image: linear-gradient(90deg, rgba(5,8,16,0.95) 0%, rgba(5,8,16,0.7) 100%), url('../Photo Somza/Somza8-900.webp'); }
+    body[data-page="tires"] .page-hero { background-image: linear-gradient(90deg, rgba(5,8,16,0.95) 0%, rgba(5,8,16,0.7) 100%), url('../Photo Somza/Somza2-m.webp'); }
+    body[data-page="shock"] .page-hero { background-image: linear-gradient(90deg, rgba(5,8,16,0.95) 0%, rgba(5,8,16,0.7) 100%), url('../Photo Somza/Somza3-m.webp'); }
+    body[data-page="brake"] .page-hero { background-image: linear-gradient(90deg, rgba(5,8,16,0.95) 0%, rgba(5,8,16,0.7) 100%), url('../Photo Somza/Somza4-m.webp'); }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* headings for screen readers only */
 img[data-src] { visibility: hidden; } /* photo not asked for yet (photoSrc in products.js) */
