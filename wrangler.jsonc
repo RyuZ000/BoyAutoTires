@@ -12,7 +12,7 @@
     "not_found_handling": "none",
     // these go to worker.js first: photos through Cloudflare's cache, blog articles and
     // products get their own canonical/title, the sitemap lists them all
-    "run_worker_first": ["/img/*", "/blog", "/tires", "/alloywheel", "/shock", "/brake", "/other", "/sitemap.xml"]
+    "run_worker_first": ["/img/*", "/blog", "/tires", "/alloywheel", "/shock", "/brake", "/other", "/portfolio", "/promotions", "/sitemap.xml"]
   },
   // Workers AI, used by /api/translate in worker.js
   "ai": { "binding": "AI" },

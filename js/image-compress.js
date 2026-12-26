@@ -69,18 +69,18 @@ async function compressImageFile(file) {
 }
 
 // ---------- small copies for lists ----------
-// Every uploaded photo also gets a small copy (<= 600 px) saved next to it as
+// Every uploaded photo also gets a small copy (<= 520 px) saved next to it as
 // "<name>.thumb.<ext>". Product cards and lists show the small copy (cdnThumb in
 // supabase-config.js); the full photo is only loaded when someone opens it.
 // Old photos without a small copy still work: worker.js then serves the full photo.
-const THUMB_MAX_SIDE = 600;
+const THUMB_MAX_SIDE = 520;
 const thumbPath = path => path.replace(/(\.[a-z0-9]+)$/i, '.thumb$1');
 
 // Call after the full photo uploaded fine. Never throws: a missing small copy
 // only means the full photo is shown instead.
 async function uploadThumb(bucket, path, file) {
   try {
-    const small = await compressImageBlob(file, THUMB_MAX_SIDE, 0.8);
+    const small = await compressImageBlob(file, THUMB_MAX_SIDE, 0.72);
     // keep the same file type so the name rule (.thumb.jpg next to .jpg) holds
     if (!small || small.type !== file.type) return;
     const { error } = await sb.storage.from(bucket).upload(thumbPath(path), small.blob,

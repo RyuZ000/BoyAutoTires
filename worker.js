@@ -17,9 +17,12 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/translate') return translate(request, env);
     if (url.pathname === '/api/online') return online(request, env, url);
+    if (url.pathname.startsWith('/img/') && SMALL_RE.test(url.pathname)) return smallImage(request, env, url, ctx);
     if (url.pathname.startsWith('/img/')) return cachedImage(request, url, ctx);
     if (url.pathname === '/blog') return url.searchParams.get('a') ? blogArticle(request, env, url) : blogList(request, env, url);
     if (CATEGORY_BY_PATH[url.pathname]) return url.searchParams.get('p') ? productPage(request, env, url) : productList(request, env, url);
+    if (url.pathname === '/portfolio') return portfolioPage(request, env, url);
+    if (url.pathname === '/promotions') return promoPage(request, env, url);
     if (url.pathname === '/sitemap.xml') return sitemap(request, env, url);
     return env.ASSETS.fetch(request);
   },
@@ -120,7 +123,7 @@ const thaiDate = v => new Date(v).toLocaleDateString('th-TH',
   { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' });
 // "/img/..." address of an uploaded photo, and of its small copy (same rules as js/supabase-config.js)
 const sitePhoto = u => (u && u.startsWith(STORAGE_PREFIX) ? '/img/' + u.slice(STORAGE_PREFIX.length) : u || '');
-const siteThumb = u => (/Photo( |%20)Somza\/shop-banner\.jpg$/.test(u || '') ? '/Photo%20Somza/shop-banner-900.webp' : u && u.startsWith(STORAGE_PREFIX) ? sitePhoto(u).replace(/\.(jpe?g|png|webp)$/i, '.thumb.$1') : u || '');
+const siteThumb = u => (/Photo( |%20)Somza\/shop-banner\.jpg$/.test(u || '') ? '/Photo%20Somza/shop-banner-900.webp' : u && u.startsWith(STORAGE_PREFIX) ? sitePhoto(u).replace(/\.(jpe?g|png|webp)$/i, '.small.$1') : u || '');
 const photosOf = p => (p.image_urls && p.image_urls.length ? p.image_urls : [p.image_url]).filter(Boolean);
 
 // The static page without its cache tag: the tag stays the same when only the products or
@@ -221,6 +224,73 @@ async function blogList(request, env, url) {
     .transform(page);
 }
 
+// /portfolio: one card per car, same grouping and order as js/portfolio.js
+const CAMERA_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+const VIDEO_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>';
+async function portfolioPage(request, env, url) {
+  const [page, rows] = await Promise.all([
+    pageFor(request, env, url),
+    rowsOrNone('portfolio_items?select=*&order=created_at.desc'),
+  ]);
+  if (!rows.length) return page;
+  const albums = new Map();
+  for (const item of rows) {
+    const key = (item.car_name || '').toLowerCase().replace(/[\s\-_./]+/g, '');
+    if (!albums.has(key)) albums.set(key, { name: (item.car_name || '').trim(), items: [] });
+    albums.get(key).items.push(item);
+  }
+  const list = [...albums.values()].map(a => {
+    const orders = a.items.map(i => i.album_order).filter(n => n != null);
+    a.items.sort((x, y) => (x.sort_order || 0) - (y.sort_order || 0) || String(x.created_at || '').localeCompare(String(y.created_at || '')));
+    return { ...a, order: orders.length ? Math.min(...orders) : Infinity };
+  }).sort((x, y) => (x.order === y.order ? 0 : x.order - y.order));
+  const cards = list.map((a, n) => {
+    const cover = a.items[0];
+    const photos = a.items.filter(i => i.media_type === 'photo').length;
+    const videos = a.items.length - photos;
+    const srcAttr = n < 4 ? (n < 2 ? 'fetchpriority="high" ' : '') + 'src' : 'data-src';
+    return `<figure class="pf-card">
+      <button type="button" class="pf-photo" aria-label="${esc(a.name)}">
+        ${cover.media_type === 'video'
+          ? `<video src="${esc(sitePhoto(cover.url))}#t=0.1" muted playsinline preload="metadata"></video><span class="pf-play">▶︎</span>`
+          : `<img ${srcAttr}="${esc(siteThumb(cover.url))}" alt="${esc(a.name)}">`}
+        <span class="pf-badges">${photos ? `<span>${CAMERA_ICON}${photos}</span>` : ''}${videos ? `<span>${VIDEO_ICON}${videos}</span>` : ''}</span>
+      </button>
+      <figcaption class="pf-caption">${esc(a.name)}</figcaption>
+    </figure>`;
+  }).join('');
+  return new HTMLRewriter()
+    .on('#pf-grid', { element: e => e.setInnerContent(cards, { html: true }) })
+    .transform(page);
+}
+
+// /promotions: the running promotions in full, or the "nothing yet" box straight away
+async function promoPage(request, env, url) {
+  const [page, rows] = await Promise.all([
+    pageFor(request, env, url),
+    supabaseRows('posts?select=id,title,body,image_urls,created_at,ends_on,sort_order&type=eq.promo').catch(() => null),
+  ]);
+  if (!rows) return page;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+  const posts = rows.filter(p => !p.ends_on || p.ends_on >= today).sort((a, b) => bySortOrder(a, b) || newestFirst(a, b));
+  const cards = posts.map((p, i) => {
+    const cover = (p.image_urls || [])[0];
+    return `
+      <article class="post-card">
+        ${cover ? `<button type="button" class="post-cover"><img src="${esc(sitePhoto(cover))}" alt="${esc(p.title)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}></button>` : ''}
+        <div class="post-content">
+          <div class="post-meta"><time>${thaiDate(p.created_at)}</time></div>
+          <h2>${esc(p.title)}</h2>
+          ${p.body ? `<p class="post-text">${esc(p.body)}</p>` : ''}
+        </div>
+      </article>`;
+  }).join('');
+  const out = new HTMLRewriter();
+  if (posts.length) out.on('#posts-list', { element: e => e.setInnerContent(cards, { html: true }) });
+  else out.on('#posts-empty', { element: e => e.removeAttribute('hidden') });
+  return out.transform(page);
+}
+
 // /sitemap.xml: the static sitemap plus one entry per blog article and per product
 async function sitemap(request, env, url) {
   const res = await env.ASSETS.fetch(request);
@@ -245,6 +315,27 @@ async function sitemap(request, env, url) {
 // Videos are asked for in pieces (Range: bytes=...) so people can seek; the whole file
 // is cached once and each piece is cut from that copy (portfolio videos are <= 20 MB).
 const MEDIA_RE = /^[\w.\-\/%]+\.(jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v)$/i;
+
+// /img/<bucket>/<name>.small.<ext>: the copy for cards and lists. Older photos have one made by hand
+// in photo-small/<bucket>/<name>.webp; anything else gets the .thumb copy made at upload.
+const SMALL_RE = /\.small(\.(?:jpe?g|png|webp))$/i;
+async function smallImage(request, env, url, ctx) {
+  const path = url.pathname.slice('/img/'.length);
+  if ((request.method === 'GET' || request.method === 'HEAD') && MEDIA_RE.test(path) && !path.includes('..')) {
+    const small = await env.ASSETS.fetch(new Request(`${url.origin}/photo-small/${path.replace(SMALL_RE, '.webp')}`, { method: request.method }));
+    if (small.ok) {
+      const out = new Response(small.body, small);
+      out.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      return out;
+    }
+  }
+  const thumb = new URL(url.pathname.replace(SMALL_RE, '.thumb$1'), url);
+  const res = await cachedImage(new Request(thumb, { method: request.method }), thumb, ctx);
+  if (!res.ok) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('Cache-Control', 'public, max-age=604800'); // a week, in case a small copy is added later
+  return out;
+}
 
 async function cachedImage(request, url, ctx) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('GET only', { status: 405 });

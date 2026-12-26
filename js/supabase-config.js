@@ -28,13 +28,14 @@ function cdnMedia(url) {
 }
 
 // Small copy of an uploaded photo for cards and lists (see uploadThumb in
-// image-compress.js). Videos and site files are returned as cdnMedia gives them.
+// image-compress.js). ".small" = the even smaller copy in photo-small/, or the .thumb one when
+// there is none (worker.js, smallImage). Videos and site files are returned as cdnMedia gives them.
 function cdnThumb(url) {
   if (/Photo( |%20)Somza\/shop-banner\.jpg$/.test(url)) return '/Photo%20Somza/shop-banner-900.webp'; // the shop's own photo used as a cover
   const prefix = `${SUPABASE_URL}/storage/v1/object/public/`;
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return url; // no worker to fall back locally
   return typeof url === 'string' && url.startsWith(prefix) && /\.(jpe?g|png|webp)$/i.test(url)
-    ? cdnMedia(url.replace(/(\.[a-z0-9]+)$/i, '.thumb$1'))
+    ? cdnMedia(url.replace(/(\.[a-z0-9]+)$/i, '.small$1'))
     : cdnMedia(url);
 }
 
