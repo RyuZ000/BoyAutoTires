@@ -57,6 +57,9 @@
   label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
   .field { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 11px; font-size:16px; }
   .field:focus { outline:none; border-color:var(--accent); }
+  /* iPhone Safari gives date inputs a fixed native width that overflows the card */
+  input[type="date"].field { -webkit-appearance:none; appearance:none; display:block; min-width:0; max-width:100%; min-height:44px; }
+  input[type="date"].field::-webkit-date-and-time-value { text-align:left; }
   textarea.field { resize:vertical; min-height:64px; line-height:1.5; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:8px; padding:10px 14px; cursor:pointer; font-size:15px; }
@@ -211,7 +214,9 @@
         <div><label for="q-staff">ผู้เสนอราคา</label><input class="field" id="q-staff" placeholder="เช่น บอย"></div>
         <div><label for="q-days">ยืนราคา (วัน)</label><input class="field" id="q-days" type="number" inputmode="numeric" min="1" value="30"></div>
       </div>
-      <p class="hint" style="margin-top:8px">วันที่ในใบกับเลขที่ใบ ระบบใส่ให้เอง (เป็นวันที่กดบันทึก)</p>
+      <label for="q-install">วันนัดติดตั้ง (ไม่ใส่ก็ได้)</label>
+      <input class="field" id="q-install" type="date">
+      <p class="hint" style="margin-top:8px">แตะช่องเพื่อเลือกวันนัด ถ้าเว้นว่าง ในใบจะไม่มีบรรทัดนี้ · วันที่ในใบกับเลขที่ใบ ระบบใส่ให้เอง (เป็นวันที่กดบันทึก)</p>
     </div>
 
     <div class="card">
@@ -280,7 +285,7 @@
             <table>
               <tr><td>เลขที่</td><td id="s-no"></td></tr>
               <tr><td>วันที่</td><td id="s-date"></td></tr>
-              <tr><td>ยืนราคาถึง</td><td id="s-until"></td></tr>
+              <tr id="s-install-row"><td>วันนัดติดตั้ง</td><td id="s-install"></td></tr>
               <tr><td>ผู้เสนอราคา</td><td id="s-staff"></td></tr>
             </table>
           </div>
@@ -469,14 +474,14 @@
 
   // ---------- the sheet ----------
   function render() {
-    const days = Math.max(1, Math.round(num($('q-days').value)) || 30);
     // always today's date (Ryu, 2026-12-26): a page left open overnight gets the new date and number
     if (created.toDateString() !== new Date().toDateString()) stampNow();
     const qDate = created;
-    const until = new Date(qDate); until.setDate(until.getDate() + days);
+    const iv = $('q-install').value;  // yyyy-mm-dd, empty = no appointment yet
     $('s-no').textContent = quoteNo;
     $('s-date').textContent = thDate(qDate);
-    $('s-until').textContent = thDate(until);
+    $('s-install-row').hidden = !iv;
+    $('s-install').textContent = iv ? thDate(new Date(+iv.slice(0, 4), +iv.slice(5, 7) - 1, +iv.slice(8, 10))) : '';
     $('s-staff').textContent = $('q-staff').value.trim() || '-';
     // typed names instead of hand signatures (Ryu, 2026-12-18)
     $('s-sign-staff').textContent = $('q-staff').value.trim() || '-';
@@ -617,7 +622,7 @@
     }
     clearTimeout(clearTimer);
     b.classList.remove('armed'); b.textContent = 'ล้างข้อมูล';
-    ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','p-search'].forEach(id => $(id).value = '');
+    ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','q-install','p-search'].forEach(id => $(id).value = '');
     $('q-days').value = 30;
     $('q-terms').value = DEFAULT_TERMS.replace('{days}', 30);
     closePicture(); $('pic-error').textContent = '';
@@ -663,7 +668,7 @@
     $('q-terms').value = $('q-terms').value.replace(/ราคานี้ยืนได้ \d+ วัน/, `ราคานี้ยืนได้ ${d} วัน`);
     render();
   });
-  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','q-terms'].forEach(id => $(id).addEventListener('input', render));
+  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','q-terms','q-install'].forEach(id => $(id).addEventListener('input', render));
   $('p-search').addEventListener('input', searchProducts);
   window.addEventListener('beforeprint', () => { if (!quoteNo) newQuote(); else render(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && quoteNo) render(); });
