@@ -104,6 +104,61 @@ function loadPhotosNearScreen(root) {
   root.querySelectorAll('img[data-src]').forEach(img => photoObserver.observe(img));
 }
 
+/* ---------------- Back to the same place in a list ---------------- */
+// Opening a product or article remembers which card it was, where it sat on the screen, and the
+// search and filters. The "← back" link (or the browser's back button) then returns to that spot.
+const LIST_SPOT = 'list_spot', LIST_BACK = 'list_back';
+const spotStore = {
+  get(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },
+  set(key, value) { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked */ } },
+  remove(key) { try { sessionStorage.removeItem(key); } catch { /* storage blocked */ } },
+};
+let listFilters = () => null; // set by initFilteredProductPage
+const listSpot = (() => {
+  const params = new URLSearchParams(location.search);
+  const nav = performance.getEntriesByType('navigation')[0];
+  const isBack = !!nav && nav.type === 'back_forward';
+  if (params.has('p') || params.has('a')) {
+    // opened from somewhere else (home page, a shared link): an older spot no longer applies
+    const from = document.referrer ? new URL(document.referrer) : null;
+    const sameList = from && from.origin === location.origin && from.pathname === location.pathname;
+    if (!sameList && (!nav || nav.type === 'navigate')) spotStore.remove(LIST_SPOT);
+    return null;
+  }
+  const spot = spotStore.get(LIST_SPOT);
+  const wanted = spotStore.get(LIST_BACK) || isBack;
+  spotStore.remove(LIST_BACK);
+  return wanted && spot && spot.path === location.pathname ? spot : null;
+})();
+let spotDone = !listSpot;
+if (listSpot) {
+  // the visitor started scrolling: leave the page where they put it
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type =>
+    addEventListener(type, () => { spotDone = true; }, { once: true, passive: true }));
+}
+function returnToSpot() {
+  if (spotDone) return;
+  const go = () => {
+    if (spotDone) return;
+    const card = [...document.querySelectorAll('.product-card-link, a.blog-card')].find(a => a.getAttribute('href') === listSpot.href);
+    if (card) window.scrollBy({ top: card.getBoundingClientRect().top - listSpot.top, behavior: 'instant' });
+  };
+  go();
+  if (document.fonts) document.fonts.ready.then(go); // text can change height once the fonts are in
+}
+document.addEventListener('click', e => {
+  const card = e.target.closest('#products-grid .product-card-link, #posts-list a.blog-card');
+  if (card) {
+    const search = document.getElementById('shop-search');
+    spotStore.set(LIST_SPOT, {
+      path: location.pathname, href: card.getAttribute('href'), top: card.getBoundingClientRect().top,
+      query: search ? search.value : '', filters: listFilters(),
+    });
+  } else if (e.target.closest('a.blog-back') && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    spotStore.set(LIST_BACK, true);
+  }
+});
+
 // options.link: the whole card links to the product on its category page
 // (/shock?p=<id>) instead of opening the photo viewer - used on the home page
 function renderProductCards(data, gridId, options = {}) {
@@ -250,6 +305,7 @@ function initProductPage(category, defaultSort, options = {}) {
       return;
     }
     renderProductCards(list, 'products-grid', { link: true });
+    returnToSpot();
   }
 
   // /tires?p=<id> (cards here and on the home page link like this): show that one
@@ -270,6 +326,7 @@ function initProductPage(category, defaultSort, options = {}) {
       document.querySelector('main.shop').classList.remove('showing-product');
       document.querySelector('.page-hero').hidden = false;
     };
+    if (!isEnglish && listSpot && !listSpot.query && !listSpot.filters) returnToSpot(); // worker.js's cards are already here
     loadPhotosNearScreen(document); // photos of the cards worker.js put in the page
     if (isEnglish) dropServerProduct();
     if (isEnglish || !grid.children.length) {
@@ -303,6 +360,7 @@ function initProductPage(category, defaultSort, options = {}) {
   // search box on the home page links here as /tires?q=...
   const initialQuery = new URLSearchParams(location.search).get('q');
   if (initialQuery) searchEl.value = initialQuery;
+  else if (listSpot && listSpot.query) searchEl.value = listSpot.query;
 
   window.onLanguageChange = () => {
     renderChips();
@@ -446,9 +504,23 @@ function initFilteredProductPage(category, defaultSort, { getOptions, matches, g
     }).join('');
   }
 
+  // null when nothing is chosen
+  listFilters = () => (selected || Object.values(chosen).some(Boolean) || priceMin.value || priceMax.value
+    ? { selected, chosen, min: priceMin.value, max: priceMax.value } : null);
+
   const page = initProductPage(category, defaultSort, {
     filter,
-    onLoad: list => { products = list; renderOptions(); },
+    onLoad: list => {
+      products = list;
+      const f = listSpot && listSpot.filters; // coming back from a product: same filters as before
+      if (f) {
+        selected = f.selected;
+        Object.assign(chosen, f.chosen);
+        priceMin.value = f.min;
+        priceMax.value = f.max;
+      }
+      renderOptions();
+    },
     onLanguageChange: renderOptions,
   });
 

@@ -89,6 +89,7 @@ function initPostsPage(type) {
       document.getElementById('posts-empty').hidden = !!article || live.length > 0;
       listEl.className = article ? 'blog-article-wrap' : 'blog-grid';
       setCards(listEl, article ? blogArticleHtml(article) : live.map(blogCardHtml).join(''));
+      if (!article) returnToSpot();
       document.title = (article ? postTitle(article) : t('menu_blog')) + ' - BoyAutoTires';
       return;
     }
@@ -120,6 +121,7 @@ function initPostsPage(type) {
   document.addEventListener('DOMContentLoaded', async () => {
     // worker.js already put the articles in the page, in Thai; don't flash Thai text in English
     if (getLang() === 'en') document.getElementById('posts-list').innerHTML = '';
+    else if (type === 'blog') returnToSpot();
     const { data, error } = await sbLoad(() => sb.from('posts').select('*').eq('type', type));
     if (error) console.error('posts error:', error);
     if (error && document.getElementById('posts-list').children.length) return; // keep worker.js's copy
