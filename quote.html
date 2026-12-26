@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<!-- iPhone turns phone numbers, addresses and the quote number into underlined links; the lines ended up in the saved picture -->
+<meta name="format-detection" content="telephone=no, address=no, date=no, email=no, url=no">
 <title>ใบเสนอราคา - BoyAutoTires</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -156,6 +158,9 @@
   .sign .who { color:#777; font-size:12px; }
   .sign .nm { font-family:'Kanit',sans-serif; font-weight:500; font-size:15px; color:#1a1a1d; margin:6px 0 2px; border-bottom:1px solid #ddd; padding-bottom:6px; min-height:30px; }
   .sheet footer { position:absolute; left:15mm; right:15mm; bottom:10mm; border-top:1px solid #eee; padding-top:6px; font-size:11px; color:#888; display:flex; justify-content:space-between; }
+
+  /* same, for browsers that ignore the format-detection tag (Safari's links, Chrome on iPhone's chrome_annotation) */
+  .sheet a, .sheet chrome_annotation { color:inherit !important; text-decoration:none !important; border:0 !important; background:none !important; }
 
   @media (max-width: 900px) {
     .layout { grid-template-columns:minmax(0,1fr); }
