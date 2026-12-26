@@ -256,6 +256,7 @@ function initProductPage(category, defaultSort, options = {}) {
       document.querySelector('main.shop').classList.remove('showing-product');
       document.querySelector('.page-hero').hidden = false;
     };
+    loadPhotosNearScreen(document); // photos of the cards worker.js put in the page
     if (isEnglish) dropServerProduct();
     if (isEnglish || !grid.children.length) {
       grid.innerHTML = `<p class="products-status">${t('products_loading')}</p>`;

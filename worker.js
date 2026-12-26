@@ -397,12 +397,15 @@ async function productList(request, env, url) {
     const placed = a.sort_order != null || b.sort_order != null;
     return (placed && bySortOrder(a, b)) || (placed ? 0 : category === 'tires' ? bySize(a, b) : 0);
   });
-  const cards = products.map(p => {
+  // only the first 4 photos load with the page; js/products.js fetches the rest (data-src) near
+  // the screen, same rule as photoSrc there
+  const cards = products.map((p, i) => {
+    const srcAttr = (i < 2 ? 'fetchpriority="high" ' : '') + (i < 4 ? 'src' : 'data-src');
     const photos = photosOf(p);
     return `
     <article id="product-${p.id}" class="product-card ${p.in_stock ? '' : 'out-of-stock'}">
       <a class="product-card-link" href="${url.pathname}?p=${p.id}" aria-label="${esc(p.name)}"></a>
-      ${photos.length ? `<div class="product-img-btn"><img src="${esc(siteThumb(photos[0]))}" alt="${esc(p.name)}" loading="lazy"></div>` : '<div class="product-noimg">ไม่มีรูป</div>'}
+      ${photos.length ? `<div class="product-img-btn"><img ${srcAttr}="${esc(siteThumb(photos[0]))}" alt="${esc(p.name)}"></div>` : '<div class="product-noimg">ไม่มีรูป</div>'}
       <div class="product-body">${productFacts(p, 'h3')}
         ${p.description ? `<p class="product-desc">${esc(p.description)}</p>` : ''}
         <div class="product-footer">
