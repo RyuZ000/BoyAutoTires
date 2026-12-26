@@ -77,6 +77,7 @@
   .res:last-child { border-bottom:0; }
   .res:hover, .res:focus { background:var(--panel-2); outline:none; }
   .res small { color:var(--muted); display:block; }
+  .res small.c { color:var(--text); }
   .res .p { color:var(--accent); white-space:nowrap; }
   .res-empty { color:var(--muted); padding:10px 11px; font-size:14px; }
 
@@ -459,7 +460,7 @@
       ? `<div class="res-empty">เจอ ${all.length} รายการ โชว์ ${SEARCH_LIMIT} อันแรก · พิมพ์เพิ่มให้แคบลง เช่น "ล้อ 20 6139.7"</div>` : '';
     box.innerHTML = hits.length ? head + hits.map((p, i) => `
       <button type="button" class="res" onclick="pickProduct(${i})">
-        <span>${esc(fullName(p))}<small>${esc(p.size || '')}</small></span>
+        <span>${esc(fullName(p))}<small>${esc(p.size || '')}</small>${p.color ? `<small class="c">สี: ${esc(p.color)}</small>` : ''}</span>
         <span class="p">${num(p.price) ? money(num(p.price)) : 'ไม่มีราคาในเว็บ'}</span>
       </button>`).join('') : '<div class="res-empty">ไม่เจอสินค้า ลองคำอื่น หรือกด "เพิ่มรายการเอง"</div>';
   }
@@ -467,7 +468,7 @@
     const p = window.__hits[i];
     const isTireOrWheel = p.category === 'tires' || p.category === 'wheels';
     // tires/wheels: add the size to the name; for shocks the size field is only the series label
-    addItem({ name: fullName(p) + (isTireOrWheel && p.size && !p.name.includes(p.size) ? ' ' + p.size : ''), qty: isTireOrWheel ? 4 : 1, unit: UNIT[p.category] || 'ชิ้น', price: num(p.price) || '' });
+    addItem({ name: fullName(p) + (isTireOrWheel && p.size && !p.name.includes(p.size) ? ' ' + p.size : ''), note: p.color ? 'สี ' + p.color : '', qty: isTireOrWheel ? 4 : 1, unit: UNIT[p.category] || 'ชิ้น', price: num(p.price) || '' });
     $('p-search').value = '';
     $('p-results').hidden = true;
   }
