@@ -17,7 +17,10 @@
     in the browser. Closing the tab or pressing "ล้างข้อมูล" wipes them.
     The only thing remembered is the staff name in "ผู้เสนอราคา" (localStorage quote_staff).
   - Products are read from the shop's product list to fill a line quickly.
-  - "บันทึก PDF" prints only the A4 sheet.
+  - "PDF / พิมพ์" prints only the A4 sheet.
+  - "บันทึกเป็นรูป" turns the A4 sheet into a PNG on this device (js/vendor/html2canvas, loaded
+    on first use); nothing is uploaded. Phones show the picture first, because iPhone only
+    opens the share sheet ("บันทึกภาพ", LINE) right after a tap. Computers download it.
 -->
 <style>
   :root { --bg:#0a0a0b; --panel:#141417; --panel-2:#1c1c20; --line:#2a2a30; --text:#f2f2f3; --muted:#9a9aa3; --accent:#1aa3ff; --on-accent:#00131f; --red:#ff6b6b; color-scheme:dark; }
@@ -84,8 +87,23 @@
   .item-sum b { color:var(--text); }
 
   .actions { position:sticky; bottom:0; background:linear-gradient(transparent, var(--bg) 18%); padding:14px 0 10px; }
-  .actions .btns { display:grid; grid-template-columns:2fr 1fr; gap:8px; }
+  .actions .btns { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:8px; }
+  .actions .btn { padding-left:8px; padding-right:8px; }
+  .btn:disabled { opacity:.6; cursor:default; }
+  .actions .err:empty { display:none; }
   .privacy { color:var(--muted); font-size:12.5px; line-height:1.5; margin-top:8px; }
+
+  .on-touch { display:none; }
+  @media (pointer: coarse) { .on-touch { display:inline; } .on-pc { display:none; } }
+
+  /* ---------- finished picture (phone / tablet) ---------- */
+  .pic { position:fixed; inset:0; z-index:20; background:var(--bg); display:flex; flex-direction:column; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .pic h2 { font-family:'Kanit',sans-serif; font-weight:500; font-size:17px; margin:0; }
+  .pic .hint { margin:4px 0 10px; }
+  .pic-scroll { flex:1; min-height:0; overflow:auto; text-align:center; }
+  .pic-scroll img { width:100%; max-width:600px; height:auto; border-radius:4px; -webkit-touch-callout:default; }
+  .pic-btns { display:flex; gap:8px; margin-top:12px; }
+  .pic-btns .btn { flex:1; padding-left:8px; padding-right:8px; }
 
   /* ---------- preview ---------- */
   .preview-col { position:sticky; top:62px; }
@@ -94,7 +112,7 @@
   .sheet-scale { transform-origin:top left; }
 
   /* ---------- the A4 sheet ---------- */
-  .sheet { width:210mm; min-height:297mm; background:#fff; color:#1a1a1d; padding:16mm 15mm 14mm; position:relative; font-family:'IBM Plex Sans Thai',sans-serif; font-size:13.5px; }
+  .sheet { width:210mm; min-height:297mm; background:#fff; color:#1a1a1d; padding:16mm 15mm 24mm; position:relative; font-family:'IBM Plex Sans Thai',sans-serif; font-size:13.5px; }
   .sheet .bar { position:absolute; top:0; left:0; right:0; height:6mm; background:#0a0a0b; }
   .sheet .bar::after { content:''; position:absolute; left:0; bottom:0; width:100%; height:1.5mm; background:#1aa3ff; }
   .sheet header { display:flex; justify-content:space-between; align-items:flex-start; margin-top:4mm; gap:16px; }
@@ -148,7 +166,7 @@
   @page { size:A4; margin:0; }
   @media print {
     body { background:#fff; }
-    .topbar, .form-col, .preview-col > h2, #login-view { display:none !important; }
+    .topbar, .form-col, .preview-col > h2, #login-view, .pic { display:none !important; }
     .layout { display:block; padding:0; max-width:none; }
     .sheet-wrap { overflow:visible; height:auto !important; border-radius:0; }
     .sheet-scale { transform:none !important; }
@@ -236,10 +254,12 @@
 
     <div class="actions">
       <div class="btns">
-        <button type="button" class="btn btn-accent" onclick="window.print()">บันทึก PDF / พิมพ์</button>
+        <button type="button" class="btn btn-accent" id="pic-btn" onclick="savePicture()">บันทึกเป็นรูป</button>
+        <button type="button" class="btn" onclick="window.print()">PDF / พิมพ์</button>
         <button type="button" class="btn btn-danger" id="clear-btn" onclick="clearAll()">ล้างข้อมูล</button>
       </div>
-      <p class="privacy">บนมือถือ: กด "บันทึก PDF / พิมพ์" แล้วเลือกบันทึกเป็น PDF หรือแชร์ไป LINE · บนคอม: เลือกเครื่องพิมพ์ "บันทึกเป็น PDF"<br>ข้อมูลลูกค้าไม่ถูกเก็บไว้ที่ไหนเลย ปิดหน้านี้หรือกด "ล้างข้อมูล" แล้วหายทันที</p>
+      <div class="err" id="pic-error" role="alert"></div>
+      <p class="privacy"><span class="on-touch">"บันทึกเป็นรูป" เก็บลงเครื่องหรือส่ง LINE ได้ · "PDF / พิมพ์" เลือกบันทึกเป็น PDF หรือแชร์</span><span class="on-pc">"บันทึกเป็นรูป" ไฟล์จะลงโฟลเดอร์ดาวน์โหลด · "PDF / พิมพ์" เลือกเครื่องพิมพ์ "บันทึกเป็น PDF"</span><br>เว็บไม่เก็บข้อมูลลูกค้า ปิดหน้านี้หรือกด "ล้างข้อมูล" แล้วหายทันที (รูป/PDF ที่บันทึกแล้วยังอยู่ในเครื่อง)</p>
     </div>
   </div>
 
@@ -295,6 +315,18 @@
     </div></div>
   </div>
 </main>
+
+<!-- ===== finished picture (phone / tablet) ===== -->
+<div class="pic" id="pic" role="dialog" aria-modal="true" aria-labelledby="pic-title" hidden>
+  <h2 id="pic-title">รูปใบเสนอราคาพร้อมแล้ว</h2>
+  <p class="hint" id="pic-hint"></p>
+  <div class="pic-scroll"><img id="pic-img" alt="ใบเสนอราคา"></div>
+  <div class="pic-btns">
+    <button type="button" class="btn btn-accent" id="pic-save" onclick="downloadPicture()">บันทึกลงเครื่อง</button>
+    <button type="button" class="btn btn-accent" id="pic-share" onclick="sharePicture()">บันทึก / แชร์</button>
+    <button type="button" class="btn" onclick="closePicture()">ปิด</button>
+  </div>
+</div>
 
 <script src="js/vendor/supabase-2.117.3.js"></script>
 <script src="js/supabase-config.js"></script>
@@ -493,6 +525,85 @@
   }
   window.addEventListener('resize', fitSheet);
 
+  // ---------- save as picture ----------
+  const PIC_SCALE = 2.5;  // A4 at about 240 dpi: sharp when the customer zooms in
+  const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const IS_TOUCH = IS_IOS || matchMedia('(pointer: coarse)').matches;
+  let picFile = null, picUrl = '';
+
+  let picLib = null;
+  function loadPicLib() {
+    return picLib ||= new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = 'js/vendor/html2canvas-1.4.1.min.js';
+      s.onload = ok;
+      s.onerror = () => { picLib = null; s.remove(); fail(new Error('html2canvas did not load')); };
+      document.head.appendChild(s);
+    });
+  }
+  async function makePicture() {
+    await loadPicLib();
+    await document.fonts.ready;
+    const canvas = await html2canvas($('sheet'), {
+      scale: PIC_SCALE, backgroundColor: '#ffffff', logging: false, windowWidth: 1280,
+      // the copy is drawn at real A4 size, not at the shrunken size of the on-screen preview
+      onclone: doc => {
+        doc.getElementById('sheet-scale').style.transform = 'none';
+        const wrap = doc.getElementById('sheet-wrap');
+        wrap.style.overflow = 'visible'; wrap.style.height = 'auto';
+      }
+    });
+    const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'));
+    if (!blob) throw new Error('no picture');
+    return new File([blob], `ใบเสนอราคา-${quoteNo}.png`, { type: 'image/png' });
+  }
+  async function savePicture() {
+    const b = $('pic-btn');
+    b.disabled = true; b.textContent = 'กำลังสร้างรูป...'; $('pic-error').textContent = '';
+    try {
+      const file = await makePicture();
+      closePicture();
+      picFile = file; picUrl = URL.createObjectURL(file);
+      if (IS_TOUCH) showPicture(); else downloadPicture();
+    } catch (e) {
+      console.error(e);
+      $('pic-error').textContent = 'สร้างรูปไม่สำเร็จ ลองกดอีกครั้ง หรือใช้ปุ่ม "PDF / พิมพ์" แทน';
+    }
+    b.disabled = false; b.textContent = 'บันทึกเป็นรูป';
+  }
+  function showPicture() {
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [picFile] }));
+    // iPhone/iPad downloads go to the Files app, so there the share sheet is the way to Photos
+    $('pic-save').hidden = IS_IOS;
+    $('pic-share').hidden = !canShare;
+    $('pic-share').textContent = IS_IOS ? 'บันทึก / แชร์' : 'แชร์';
+    $('pic-share').classList.toggle('btn-accent', IS_IOS);
+    $('pic-hint').textContent = IS_IOS
+      ? (canShare ? 'กด "บันทึก / แชร์" แล้วเลือก "บันทึกภาพ" รูปจะไปอยู่ในแอปรูปภาพ หรือเลือก LINE เพื่อส่งลูกค้า · หรือแตะค้างที่รูปก็ได้'
+                  : 'แตะค้างที่รูป แล้วเลือกบันทึกลงในรูปภาพ')
+      : 'กด "บันทึกลงเครื่อง" เพื่อเก็บรูป' + (canShare ? ' · กด "แชร์" เพื่อส่ง LINE' : '') + ' · หรือแตะค้างที่รูปก็ได้';
+    $('pic-img').src = picUrl;
+    $('pic').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function downloadPicture() {
+    const a = document.createElement('a');
+    a.href = picUrl; a.download = picFile.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  async function sharePicture() {
+    try { await navigator.share({ files: [picFile] }); }
+    catch (e) { if (e.name !== 'AbortError') $('pic-hint').textContent = 'เปิดหน้าแชร์ไม่ได้ ให้แตะค้างที่รูปแล้วเลือกบันทึกแทน'; }
+  }
+  // the picture has customer details: drop it as soon as it is closed or the form is cleared
+  function closePicture() {
+    $('pic').hidden = true;
+    document.body.style.overflow = '';
+    $('pic-img').removeAttribute('src');
+    if (picUrl) URL.revokeObjectURL(picUrl);
+    picFile = null; picUrl = '';
+  }
+
   // ---------- clear (press twice, no pop-up) ----------
   let clearTimer = null;
   function clearAll() {
@@ -507,6 +618,7 @@
     ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','p-search'].forEach(id => $(id).value = '');
     $('q-days').value = 30;
     $('q-terms').value = DEFAULT_TERMS.replace('{days}', 30);
+    closePicture(); $('pic-error').textContent = '';
     items = []; renderItems(); $('p-results').hidden = true;
     newQuote();
     window.scrollTo(0, 0);
