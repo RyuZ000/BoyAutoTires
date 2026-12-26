@@ -57,9 +57,6 @@
   label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
   .field { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px 11px; font-size:16px; }
   .field:focus { outline:none; border-color:var(--accent); }
-  /* iPhone Safari gives date inputs a fixed native width that overflows the card */
-  input[type="date"].field { -webkit-appearance:none; appearance:none; display:block; min-width:0; max-width:100%; min-height:44px; }
-  input[type="date"].field::-webkit-date-and-time-value { text-align:left; }
   textarea.field { resize:vertical; min-height:64px; line-height:1.5; }
   .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:8px; padding:10px 14px; cursor:pointer; font-size:15px; }
@@ -214,9 +211,7 @@
         <div><label for="q-staff">ผู้เสนอราคา</label><input class="field" id="q-staff" placeholder="เช่น บอย"></div>
         <div><label for="q-days">ยืนราคา (วัน)</label><input class="field" id="q-days" type="number" inputmode="numeric" min="1" value="30"></div>
       </div>
-      <label for="q-date">วันที่ในใบ</label>
-      <input class="field" id="q-date" type="date">
-      <p class="hint" style="margin-top:8px">วันที่ใส่วันนี้ให้ก่อน แตะเพื่อเปลี่ยนได้ · เลขที่ใบสร้างให้เอง</p>
+      <p class="hint" style="margin-top:8px">วันที่ในใบกับเลขที่ใบ ระบบใส่ให้เอง (เป็นวันที่กดบันทึก)</p>
     </div>
 
     <div class="card">
@@ -260,7 +255,7 @@
     <div class="actions">
       <div class="btns">
         <button type="button" class="btn btn-accent" id="pic-btn" onclick="savePicture()">บันทึกเป็นรูป</button>
-        <button type="button" class="btn" onclick="window.print()">PDF / พิมพ์</button>
+        <button type="button" class="btn" onclick="render(); window.print()">PDF / พิมพ์</button>
         <button type="button" class="btn btn-danger" id="clear-btn" onclick="clearAll()">ล้างข้อมูล</button>
       </div>
       <div class="err" id="pic-error" role="alert"></div>
@@ -475,8 +470,9 @@
   // ---------- the sheet ----------
   function render() {
     const days = Math.max(1, Math.round(num($('q-days').value)) || 30);
-    const dv = $('q-date').value;  // yyyy-mm-dd typed by staff; today when empty
-    const qDate = dv ? new Date(+dv.slice(0, 4), +dv.slice(5, 7) - 1, +dv.slice(8, 10)) : created;
+    // always today's date (Ryu, 2026-12-26): a page left open overnight gets the new date and number
+    if (created.toDateString() !== new Date().toDateString()) stampNow();
+    const qDate = created;
     const until = new Date(qDate); until.setDate(until.getDate() + days);
     $('s-no').textContent = quoteNo;
     $('s-date').textContent = thDate(qDate);
@@ -565,6 +561,7 @@
   async function savePicture() {
     const b = $('pic-btn');
     b.disabled = true; b.textContent = 'กำลังสร้างรูป...'; $('pic-error').textContent = '';
+    render();
     try {
       const file = await makePicture();
       closePicture();
@@ -628,8 +625,8 @@
     newQuote();
     window.scrollTo(0, 0);
   }
-  function newQuote() { created = new Date(); quoteNo = makeQuoteNo(created);
-    $('q-date').value = `${created.getFullYear()}-${pad(created.getMonth() + 1)}-${pad(created.getDate())}`; document.title = `ใบเสนอราคา ${quoteNo}`; render(); }
+  function stampNow() { created = new Date(); quoteNo = makeQuoteNo(created); document.title = `ใบเสนอราคา ${quoteNo}`; }
+  function newQuote() { stampNow(); render(); }
 
   // ---------- login ----------
   async function checkAccess() {
@@ -666,9 +663,10 @@
     $('q-terms').value = $('q-terms').value.replace(/ราคานี้ยืนได้ \d+ วัน/, `ราคานี้ยืนได้ ${d} วัน`);
     render();
   });
-  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','q-terms','q-date'].forEach(id => $(id).addEventListener('input', render));
+  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-disc','q-dep','q-terms'].forEach(id => $(id).addEventListener('input', render));
   $('p-search').addEventListener('input', searchProducts);
-  window.addEventListener('beforeprint', () => { if (!quoteNo) newQuote(); });
+  window.addEventListener('beforeprint', () => { if (!quoteNo) newQuote(); else render(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && quoteNo) render(); });
   if (document.fonts) document.fonts.ready.then(fitSheet);
   if (sb) checkAccess(); else $('login-view').hidden = false;
 </script>
