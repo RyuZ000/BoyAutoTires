@@ -72,6 +72,24 @@ function attachTireSizeMask(input, isActive = () => true) {
 // product id -> { name, images }, filled on render, read by the lightbox
 const galleryData = {};
 
+// The browser's own loading="lazy" fetched about 18 photos at once on a phone, which held up
+// the first ones. Cards after the first 4 (and every card in a grid lower down the page) keep their address in data-src until they are
+// within 500px of the screen.
+function photoSrc(url, index) {
+  return index < 4 ? `src="${escapeHtml(url)}"${index < 2 ? ' fetchpriority="high"' : ''}` : `data-src="${escapeHtml(url)}"`;
+}
+const photoObserver = new IntersectionObserver(entries => {
+  entries.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    photoObserver.unobserve(target);
+    target.src = target.dataset.src;
+    target.removeAttribute('data-src');
+  });
+}, { rootMargin: '500px 0px' });
+function loadPhotosNearScreen(root) {
+  root.querySelectorAll('img[data-src]').forEach(img => photoObserver.observe(img));
+}
+
 // options.link: the whole card links to the product on its category page
 // (/shock?p=<id>) instead of opening the photo viewer - used on the home page
 function renderProductCards(data, gridId, options = {}) {
@@ -83,7 +101,7 @@ function renderProductCards(data, gridId, options = {}) {
     return;
   }
 
-  grid.innerHTML = data.map(p => {
+  grid.innerHTML = data.map((p, i) => {
     const images = getProductImages(p);
     const hasPrice = p.price !== null && p.price !== undefined && p.price !== '';
     galleryData[p.id] = { name: p.name, images };
@@ -93,7 +111,7 @@ function renderProductCards(data, gridId, options = {}) {
     // so the "ask price on Messenger" button can sit on top of it (no link inside a link)
     const href = page ? `${page.href}?p=${encodeURIComponent(p.id)}` : '';
     const imgInner = images.length
-      ? `<img src="${escapeHtml(cdnThumb(images[0]))}" alt="${escapeHtml(p.name)}" loading="lazy">
+      ? `<img ${photoSrc(cdnThumb(images[0]), gridId === 'products-grid' ? i : 99)} alt="${escapeHtml(p.name)}">
          ${images.length > 1 ? `<span class="product-img-count">${icon('camera')}${images.length}</span>` : ''}`
       : '';
     return `
@@ -123,6 +141,7 @@ function renderProductCards(data, gridId, options = {}) {
     </article>
   `;
   }).join('');
+  loadPhotosNearScreen(grid);
   markCutOffCards(grid);
 }
 

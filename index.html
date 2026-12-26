@@ -722,7 +722,7 @@
         });
         // hero photos 2-4 show from second 5 on, so they wait until the page has loaded
         window.addEventListener('load', () => {
-            document.querySelectorAll('.hm-slide[data-src]').forEach(img => { img.src = img.dataset.src; });
+            document.querySelectorAll('.hm-slide[data-src]').forEach(img => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
         });
     </script>
 </body>

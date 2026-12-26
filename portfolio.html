@@ -109,7 +109,7 @@
                 const videos = a.items.length - photos;
                 const cover = a.cover.media_type === 'video'
                     ? `<video src="${escapeHtml(cdnMedia(a.cover.url))}#t=0.1" muted playsinline preload="metadata"></video><span class="pf-play">▶︎</span>`
-                    : `<img src="${escapeHtml(cdnThumb(a.cover.url))}" alt="${escapeHtml(name)}" loading="lazy">`;
+                    : `<img ${photoSrc(cdnThumb(a.cover.url), n)} alt="${escapeHtml(name)}">`;
                 return `<figure class="pf-card">
                     <button type="button" class="pf-photo" onclick="openLightbox('pf${n}')" aria-label="${escapeHtml(name)}">
                         ${cover}
@@ -121,6 +121,7 @@
                     <figcaption class="pf-caption">${escapeHtml(name)}</figcaption>
                 </figure>`;
             }).join('');
+            loadPhotosNearScreen(grid);
         }
 
         function setPfType(type) {
