@@ -63,9 +63,11 @@
     }
     </script>
     <title>BoyAutoTires | ร้านล้อแม็ก ยาง โช้คอัพ เบรก บางใหญ่ นนทบุรี</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Kanit:wght@600;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Unbounded:wght@700;900&family=Instrument+Serif:ital@1&family=Space+Mono&display=swap" rel="stylesheet">
+    <link rel="preload" href="https://fonts.gstatic.com/s/ibmplexsansthai/v11/m8JPje1VVIzcq1HzJq2AEdo2Tj_qvLqMHdYgVcM.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/kanit/v17/nKKU-Go6G5tXcr5KPxWzVaF5NQ.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873z3bWuQ.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/staff.css">
     <link rel="stylesheet" href="css/site.css">
     <link rel="stylesheet" href="css/editorial.css">
@@ -264,10 +266,10 @@
     <!-- Hero: 4 photos of the shop's own orange Tank 300, crossfading -->
     <section class="hm-hero">
         <div class="hm-hero-img">
-            <img src="Photo Somza/Somza7.jpg" alt="Tank 300 สีส้มของร้าน BoyAutoTires ใส่ล้อแม็กและเบรกคาลิปเปอร์แดง" class="hm-slide">
-            <img src="Photo Somza/Somza6.jpg" alt="" class="hm-slide" loading="lazy">
-            <img src="Photo Somza/Somza9.jpg" alt="" class="hm-slide" loading="lazy">
-            <img src="Photo Somza/Somza8.jpg" alt="" class="hm-slide" loading="lazy">
+            <img src="Photo Somza/Somza7.webp" alt="Tank 300 สีส้มของร้าน BoyAutoTires ใส่ล้อแม็กและเบรกคาลิปเปอร์แดง" class="hm-slide" fetchpriority="high">
+            <img data-src="Photo Somza/Somza6.webp" alt="" class="hm-slide">
+            <img data-src="Photo Somza/Somza9.webp" alt="" class="hm-slide">
+            <img data-src="Photo Somza/Somza8.webp" alt="" class="hm-slide">
         </div>
         <div class="hm-hero-shade"></div>
         <div class="hm-w hm-hero-in">
@@ -380,7 +382,7 @@
                     </div>
                 </article>
                 <article class="hm-card hm-sv">
-                    <div class="hm-sv-img"><img src="Photo Somza/Somza2.jpg" alt="ล้อแม็กและคาลิปเปอร์บน Tank 300 ของร้าน" loading="lazy" style="object-position:50% 70%"></div>
+                    <div class="hm-sv-img"><img src="Photo Somza/Somza2.webp" alt="ล้อแม็กและคาลิปเปอร์บน Tank 300 ของร้าน" loading="lazy" style="object-position:50% 70%"></div>
                     <div class="hm-sv-b">
                         <p class="hm-tag" data-i18n="cat_brake_desc">ชุดเบรก ผ้าเบรก จานเบรก</p>
                         <h3 class="hm-hd" data-i18n="hm_sv_brake">ชุดเบรก</h3>
@@ -410,11 +412,11 @@
                 <a href="/portfolio" class="hm-lnk"><span data-i18n="hm_work_all">ดูผลงานทั้งหมด</span> <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             </div>
             <div class="gallery" id="gallery">
-                <video class="g-main" src="Video Somza/Somza1.mp4" autoplay muted loop playsinline></video>
-                <img src="Photo Somza/Somza6.jpg" alt="" loading="lazy">
-                <img src="Photo Somza/Somza7.jpg" alt="" loading="lazy">
-                <img src="Photo Somza/Somza8.jpg" alt="" loading="lazy">
-                <img src="Photo Somza/Somza9.jpg" alt="" loading="lazy">
+                <video class="g-main" muted loop playsinline preload="none"></video>
+                <img src="Photo Somza/Somza6.webp" alt="" loading="lazy">
+                <img src="Photo Somza/Somza7.webp" alt="" loading="lazy">
+                <img src="Photo Somza/Somza8.webp" alt="" loading="lazy">
+                <img src="Photo Somza/Somza9.webp" alt="" loading="lazy">
             </div>
             <p class="hm-hint hm-mut" data-i18n="gallery_hint">กดที่รูปหรือวิดีโอเพื่อดูผลงานทั้งหมด</p>
         </div>
@@ -424,7 +426,7 @@
     <section class="hm-sec hm-alt">
         <div class="hm-w hm-steps">
             <div class="hm-steps-img">
-                <img src="Photo Somza/Somza3.jpg" alt="" loading="lazy">
+                <img src="Photo Somza/Somza3.webp" alt="" loading="lazy">
                 <div class="hm-steps-cap"><p class="hm-ey" data-i18n="hm_place">บางใหญ่ นนทบุรี</p><p class="hm-hd"><span data-i18n="hm_st_c1">บอกราคาก่อนเริ่มงาน</span><br><span data-i18n="hm_st_c2">ไม่บวกเพิ่มทีหลัง</span></p><p class="hm-hd hm-cap2"><span data-i18n="hm_st_c3">ไม่ขายเกินจำเป็น</span><br><span data-i18n="hm_st_c4">แนะนำแค่ที่รถต้องใช้</span></p></div>
             </div>
             <div class="hm-steps-txt">
@@ -495,12 +497,12 @@
 
     <div id="site-footer"></div>
 
-    <script src="js/vendor/supabase-2.117.3.js"></script>
-    <script src="js/supabase-config.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/layout.js"></script>
-    <script src="js/auth.js"></script>
     <script src="js/i18n.js"></script>
+    <script src="js/vendor/supabase-2.117.3.js"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/search.js"></script>
     <script src="js/products.js"></script>
     <script src="js/portfolio.js"></script>
@@ -642,6 +644,11 @@
         document.getElementById('gallery').addEventListener('click', e => {
             if (e.target.matches('video, img')) location.href = '/portfolio';
         });
+        function playFallbackVideo() {
+            const video = document.querySelector('#gallery video');
+            video.src = 'Video Somza/Somza1.mp4';
+            video.play().catch(() => {});
+        }
         async function loadGallery() {
             const { data, error } = await sb
                 .from('portfolio_items')
@@ -649,6 +656,7 @@
                 .order('created_at', { ascending: false });
             if (error) {
                 console.error('loadGallery error:', error);
+                playFallbackVideo();
                 return;
             }
             const albums = groupPortfolio(data || []);
@@ -656,6 +664,7 @@
             const photos = albums.flatMap(a => a.photos.slice(0, GALLERY_PHOTOS_PER_ALBUM)).map(p => cdnThumb(p.url));
             const gallery = document.getElementById('gallery');
 
+            if (!videos.length) playFallbackVideo();
             if (videos.length) {
                 const video = gallery.querySelector('video');
                 let v = 0;
@@ -703,7 +712,17 @@
             loadLatest();
             loadCategoryCounts();
             rotateCategoryImages();
-            loadGallery();
+            // the video is a few MB: fetch it only when the visitor is about to reach the gallery
+            const seen = new IntersectionObserver(entries => {
+                if (!entries.some(e => e.isIntersecting)) return;
+                seen.disconnect();
+                loadGallery();
+            }, { rootMargin: '600px' });
+            seen.observe(document.getElementById('gallery'));
+        });
+        // hero photos 2-4 show from second 5 on, so they wait until the page has loaded
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.hm-slide[data-src]').forEach(img => { img.src = img.dataset.src; });
         });
     </script>
 </body>

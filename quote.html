@@ -171,15 +171,23 @@
 
   @page { size:A4; margin:0; }
   @media print {
-    body { background:#fff; }
+    :root { color-scheme:light !important; }
+    html, body { background:#fff !important; }
     .topbar, .form-col, .preview-col > h2, #login-view, .pic { display:none !important; }
     .layout { display:block; padding:0; max-width:none; }
     .sheet-wrap { overflow:visible; height:auto !important; border-radius:0; }
     .sheet-scale { transform:none !important; }
     .sheet { width:210mm; height:297mm; min-height:0; overflow:hidden; }
+    /* more than one page (fitPrint adds .long): the table header repeats, and rows, totals and names never split */
+    .long .sheet { height:auto; overflow:visible; padding-bottom:0; }
+    .long .sheet tr, .long .sheet .bottom, .long .sheet .sign { break-inside:avoid; }
+    .long .sheet tr.blank { display:none; }
+    .long .sheet .sign, .long .sheet footer { break-before:avoid; }
+    .long .sheet footer { position:static; margin-top:10mm; break-inside:avoid; }
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
 </style>
+<style id="page-rule"></style>
 </head>
 <body>
 
@@ -527,6 +535,7 @@
     const terms = $('q-terms').value.split('\n').map(s => s.trim()).filter(Boolean);
     $('s-terms').innerHTML = terms.length ? `<h3>เงื่อนไข</h3><ol>${terms.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : '';
     fitSheet();
+    fitPrint();
   }
 
   // scale the A4 sheet down to the column width on screen (print ignores this)
@@ -538,6 +547,14 @@
     wrap.style.height = (sheet.offsetHeight * k) + 'px';
   }
   window.addEventListener('resize', fitSheet);
+
+  // a quotation longer than one A4 page prints on as many pages as it needs, with a margin
+  // above and below each page break; a short one stays exactly one page
+  function fitPrint() {
+    const long = $('sheet').offsetHeight > Math.ceil(297 / 25.4 * 96);
+    document.documentElement.classList.toggle('long', long);
+    $('page-rule').textContent = long ? '@page { size:A4; margin:12mm 0; } @page :first { margin-top:0; }' : '';
+  }
 
   // ---------- save as picture ----------
   const PIC_SCALE = 2.5;  // A4 at about 240 dpi: sharp when the customer zooms in

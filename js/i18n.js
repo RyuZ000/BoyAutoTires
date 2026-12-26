@@ -938,4 +938,5 @@ function setLanguage(lang) {
     setTimeout(restore, 150);
 }
 
+applyTranslations(); // scripts sit at the end of <body>: fill the header in before the first paint
 document.addEventListener('DOMContentLoaded', applyTranslations);
