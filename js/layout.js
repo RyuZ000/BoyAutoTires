@@ -216,6 +216,7 @@ function renderSiteFooter() {
       </div>
       <div class="container footer-bottom">
         <span>© ${new Date().getFullYear()} BoyAutoTires</span>
+        <a href="/privacy" class="footer-privacy" data-i18n="privacy_title">นโยบายความเป็นส่วนตัว</a>
         <span class="staff-corner">
           <a id="staff-login-link" href="/admin" class="staff-btn"><span data-i18n="staff_login">Staff Login</span></a>
           <a id="staff-admin-link" href="/admin" class="staff-btn" style="display:none;"><span data-i18n="staff_admin">Admin Panel</span></a>
