@@ -474,10 +474,13 @@ function productDetailHtml(p, path, name) {
       </div>`;
 }
 
+// search and filters a shared list link can carry (js/products.js puts them in the address)
+const LIST_FILTERS = ['q', 'type', 'rim', 'width', 'et', 'pcd', 'ev', 'min', 'max'];
+
 // /tires, /alloywheel, ...: every product of the category as a card, in the order the JS uses.
 async function productList(request, env, url) {
   const category = CATEGORY_BY_PATH[url.pathname];
-  if (url.searchParams.get('q')) return pageFor(request, env, url); // a search: the JS shows only the matches
+  if (LIST_FILTERS.some(k => url.searchParams.get(k))) return pageFor(request, env, url); // a search: the JS shows only the matches
   const [page, rows] = await Promise.all([
     pageFor(request, env, url),
     rowsOrNone(`products?select=id,category,name,series,model,size,color,description,price,in_stock,image_url,image_urls,vehicle_type,sort_order,created_at&category=eq.${category}`),

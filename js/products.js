@@ -288,8 +288,25 @@ function initProductPage(category, defaultSort, options = {}) {
     return av.localeCompare(bv, undefined, { numeric: true, sensitivity: 'base' }) * dir;
   }
 
+  // keep the search and filters in the address bar (/alloywheel?q=5114&rim=18), so the copied
+  // link opens the same results. Every change goes through render(), which calls this.
+  let urlTimer;
+  function listToUrl() {
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(() => { // Safari limits how often the address may change
+      const url = new URL(location.href);
+      const values = { q: searchEl.value.trim(), ...(options.urlFilters ? options.urlFilters() : {}) };
+      for (const [key, value] of Object.entries(values)) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+    }, 250);
+  }
+
   function render() {
     if (!loaded) return;
+    listToUrl();
     const query = searchEl.value.trim().toLowerCase();
     const [field, dirName] = defaultSort.split('_');
     const dir = dirName === 'desc' ? -1 : 1;
@@ -357,27 +374,10 @@ function initProductPage(category, defaultSort, options = {}) {
   if (category === 'tires') attachTireSizeMask(searchEl);
   searchEl.addEventListener('input', render);
 
-  // keep the search in the address bar (/alloywheel?q=5114), so the copied link opens the same results
-  let urlTimer;
-  function searchToUrl() {
-    const url = new URL(location.href);
-    const q = searchEl.value.trim();
-    if (q) url.searchParams.set('q', q);
-    else url.searchParams.delete('q');
-    if (url.href !== location.href) history.replaceState(history.state, '', url);
-  }
-  searchEl.addEventListener('input', () => {
-    clearTimeout(urlTimer);
-    urlTimer = setTimeout(searchToUrl, 250); // Safari limits how often the address may change
-  });
-
   // search box on the home page links here as /tires?q=...
   const initialQuery = new URLSearchParams(location.search).get('q');
   if (initialQuery) searchEl.value = initialQuery;
-  else if (listSpot && listSpot.query) {
-    searchEl.value = listSpot.query;
-    searchToUrl();
-  }
+  else if (listSpot && listSpot.query) searchEl.value = listSpot.query;
 
   window.onLanguageChange = () => {
     renderChips();
@@ -525,11 +525,26 @@ function initFilteredProductPage(category, defaultSort, { getOptions, matches, g
   listFilters = () => (selected || Object.values(chosen).some(Boolean) || priceMin.value || priceMax.value
     ? { selected, chosen, min: priceMin.value, max: priceMax.value } : null);
 
+  // filters in a shared link: type = first list, min / max = price, the rest by group id (rim, pcd, ...).
+  // worker.js (LIST_FILTERS) knows these names too. Values no product has are dropped by renderOptions.
+  const params = new URLSearchParams(location.search);
+  const linkFilters = {
+    selected: params.get('type') || '',
+    chosen: Object.fromEntries(groups.map(g => [g.id, params.get(g.id) || ''])),
+    min: params.get('min') || '',
+    max: params.get('max') || '',
+  };
+
   const page = initProductPage(category, defaultSort, {
     filter,
+    urlFilters: () => ({
+      type: selected, ...Object.fromEntries(groups.map(g => [g.id, chosen[g.id]])),
+      min: priceMin.value, max: priceMax.value,
+    }),
     onLoad: list => {
       products = list;
-      const f = listSpot && listSpot.filters; // coming back from a product: same filters as before
+      // first load only: coming back from a product = same filters as before, else the link's filters
+      const f = (listSpot && listSpot.filters) || linkFilters;
       if (f) {
         selected = f.selected;
         Object.assign(chosen, f.chosen);
