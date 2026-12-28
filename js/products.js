@@ -357,10 +357,27 @@ function initProductPage(category, defaultSort, options = {}) {
   if (category === 'tires') attachTireSizeMask(searchEl);
   searchEl.addEventListener('input', render);
 
+  // keep the search in the address bar (/alloywheel?q=5114), so the copied link opens the same results
+  let urlTimer;
+  function searchToUrl() {
+    const url = new URL(location.href);
+    const q = searchEl.value.trim();
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+  searchEl.addEventListener('input', () => {
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(searchToUrl, 250); // Safari limits how often the address may change
+  });
+
   // search box on the home page links here as /tires?q=...
   const initialQuery = new URLSearchParams(location.search).get('q');
   if (initialQuery) searchEl.value = initialQuery;
-  else if (listSpot && listSpot.query) searchEl.value = listSpot.query;
+  else if (listSpot && listSpot.query) {
+    searchEl.value = listSpot.query;
+    searchToUrl();
+  }
 
   window.onLanguageChange = () => {
     renderChips();
