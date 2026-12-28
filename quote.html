@@ -253,9 +253,11 @@
       </div>
       <div id="items"></div>
       <button type="button" class="btn btn-block" style="margin-top:10px" onclick="addItem({})">+ เพิ่มรายการเอง</button>
-      <label for="q-trade" style="margin-top:14px">หักเทิร์น (บาท)</label>
-      <input class="field" id="q-trade" type="number" inputmode="decimal" min="0" placeholder="0">
-      <p class="hint">ราคาที่ร้านรับเทิร์นของเก่า เช่น ล้อหรือยางชุดเดิม · เว้นว่างถ้าไม่มีเทิร์น</p>
+      <div class="row2" style="margin-top:14px">
+        <div><label for="q-trade-wheel">หักเทิร์นล้อ (บาท)</label><input class="field" id="q-trade-wheel" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+        <div><label for="q-trade-tire">หักเทิร์นยาง (บาท)</label><input class="field" id="q-trade-tire" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      </div>
+      <p class="hint">ราคาที่ร้านรับเทิร์นของเก่า ใส่ช่องเดียวหรือทั้งสองช่องก็ได้ · เว้นว่างถ้าไม่มีเทิร์น</p>
       <label for="q-disc" style="margin-top:14px">ส่วนลด (บาท)</label>
       <input class="field" id="q-disc" type="number" inputmode="decimal" min="0" placeholder="0">
       <label for="q-dep" style="margin-top:14px">มัดจำ (บาท)</label>
@@ -317,7 +319,8 @@
           </div>
           <table class="totals">
             <tr><td>รวมเป็นเงิน</td><td id="s-sub"></td></tr>
-            <tr class="disc" id="s-trade-row"><td>หักเทิร์น</td><td id="s-trade"></td></tr>
+            <tr class="disc" id="s-trade-wheel-row"><td>หักเทิร์นล้อ</td><td id="s-trade-wheel"></td></tr>
+            <tr class="disc" id="s-trade-tire-row"><td>หักเทิร์นยาง</td><td id="s-trade-tire"></td></tr>
             <tr class="disc" id="s-disc-row"><td>ส่วนลด</td><td id="s-disc"></td></tr>
             <tr class="grand"><td>รวมทั้งสิ้น</td><td id="s-total"></td></tr>
             <tr class="dep" id="s-dep-row"><td>มัดจำ</td><td id="s-dep"></td></tr>
@@ -517,10 +520,14 @@
       + '<tr class="blank"><td></td><td></td><td></td><td></td><td></td></tr>';
 
     const sub = lines.reduce((s, it) => s + num(it.qty) * num(it.price), 0);
-    const trade = Math.min(Math.max(num($('q-trade').value), 0), sub);
+    const tradeWheel = Math.min(Math.max(num($('q-trade-wheel').value), 0), sub);
+    const tradeTire = Math.min(Math.max(num($('q-trade-tire').value), 0), sub - tradeWheel);
+    const trade = tradeWheel + tradeTire;
     const disc = Math.min(Math.max(num($('q-disc').value), 0), sub - trade);
-    $('s-trade-row').hidden = !trade;
-    $('s-trade').textContent = '-' + money(trade);
+    $('s-trade-wheel-row').hidden = !tradeWheel;
+    $('s-trade-wheel').textContent = '-' + money(tradeWheel);
+    $('s-trade-tire-row').hidden = !tradeTire;
+    $('s-trade-tire').textContent = '-' + money(tradeTire);
     const total = sub - trade - disc;
     $('s-sub').textContent = money(sub);
     $('s-disc-row').hidden = !disc;
@@ -647,7 +654,7 @@
     }
     clearTimeout(clearTimer);
     b.classList.remove('armed'); b.textContent = 'ล้างข้อมูล';
-    ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-trade','q-disc','q-dep','q-install','p-search'].forEach(id => $(id).value = '');
+    ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-trade-wheel','q-trade-tire','q-disc','q-dep','q-install','p-search'].forEach(id => $(id).value = '');
     $('q-days').value = 30;
     $('q-terms').value = DEFAULT_TERMS.replace('{days}', 30);
     closePicture(); $('pic-error').textContent = '';
@@ -693,7 +700,7 @@
     $('q-terms').value = $('q-terms').value.replace(/ราคานี้ยืนได้ \d+ วัน/, `ราคานี้ยืนได้ ${d} วัน`);
     render();
   });
-  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-trade','q-disc','q-dep','q-terms','q-install'].forEach(id => $(id).addEventListener('input', render));
+  ['c-name','c-addr','c-tel','v-model','v-plate','v-mile','q-trade-wheel','q-trade-tire','q-disc','q-dep','q-terms','q-install'].forEach(id => $(id).addEventListener('input', render));
   $('p-search').addEventListener('input', searchProducts);
   window.addEventListener('beforeprint', () => { if (!quoteNo) newQuote(); else render(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && quoteNo) render(); });
