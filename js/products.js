@@ -190,7 +190,7 @@ function renderProductCards(data, gridId, options = {}) {
         ? `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`
         : page
           ? `<div class="product-img-btn">${imgInner}</div>`
-          : `<button type="button" class="product-img-btn" onclick="openLightbox('${p.id}')">${imgInner}</button>`}
+          : `<button type="button" class="product-img-btn" data-on-click="openLightbox" data-arg="${p.id}">${imgInner}</button>`}
       <div class="product-body">
         ${p.size ? `<span class="product-size-badge">${sizeBadgeHtml(p.size)}</span>` : ''}
         ${evBadgeHtml(p)}
@@ -198,7 +198,7 @@ function renderProductCards(data, gridId, options = {}) {
         ${wheelLine(p) ? `<p class="product-model">${escapeHtml(wheelLine(p))}</p>` : ''}
         ${p.color ? `<p class="product-color">${escapeHtml(t('field_color'))}: ${escapeHtml(p.color)}</p>` : ''}
         ${productDesc(p) ? `<p class="product-desc">${escapeHtml(productDesc(p))}</p>` : ''}
-        ${page ? '' : `<button type="button" class="product-more" hidden onclick="toggleProductMore(this)">${t('read_more')}</button>`}
+        ${page ? '' : `<button type="button" class="product-more" hidden data-on-click="toggleProductMore">${t('read_more')}</button>`}
         <div class="product-footer">
           ${hasPrice
             ? `<span class="product-price">฿${Number(p.price).toLocaleString()}</span>`
@@ -357,7 +357,7 @@ function initProductPage(category, defaultSort, options = {}) {
       .order('created_at', { ascending: false }));
 
     if (error) {
-      grid.innerHTML = loadErrorHtml(error, 'location.reload()'); // a product page keeps worker.js's copy
+      grid.innerHTML = loadErrorHtml(error, () => location.reload()); // a product page keeps worker.js's copy
       console.error('initProductPage error:', error);
       return;
     }
@@ -432,7 +432,7 @@ function renderProductDetail(p, all) {
       <a class="blog-back" href="${nav ? nav.href : '/'}">← ${t('product_back')} ${nav ? t(nav.key) : ''}</a>
       <article class="blog-article">
         ${images.length ? `
-        <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
+        <button type="button" class="post-cover" data-on-click="openLightbox" data-arg="${p.id}">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(title)}">
           ${coverHintHtml(images.length)}
         </button>` : `<div class="product-noimg"><span>${icon('camera')}</span>${escapeHtml(t('no_image'))}</div>`}
@@ -606,7 +606,7 @@ function ensureLightbox() {
   lb.id = 'lightbox';
   lb.className = 'lightbox';
   lb.innerHTML = `
-    <button type="button" class="lb-btn lb-close" onclick="closeLightbox()">×</button>
+    <button type="button" class="lb-btn lb-close" data-on-click="closeLightbox">×</button>
     <div class="lb-track"></div>
     <div class="lb-hint"><span class="lb-hint-text"></span> <span class="lb-hint-arrow">›››</span></div>
     <div class="lb-footer">
@@ -660,7 +660,7 @@ function openLightbox(productId, start = 0) {
         : `<img class="lb-media" src="${escapeHtml(item.url)}" alt="${escapeHtml(item.name)}">`}
     </div>`).join('');
   lb.querySelector('.lb-dots').innerHTML = lbItems.length > 1
-    ? lbItems.map((_, i) => `<button type="button" aria-label="${i + 1} / ${lbItems.length}" onclick="goToLightbox(${i})"></button>`).join('')
+    ? lbItems.map((_, i) => `<button type="button" aria-label="${i + 1} / ${lbItems.length}" data-on-click="goToLightbox" data-arg="${i}"></button>`).join('')
     : '';
   lb.classList.toggle('single', lbItems.length < 2);
   lb.classList.remove('swiped');
@@ -723,10 +723,18 @@ async function loadProducts(category, gridId) {
     .order('created_at', { ascending: false }));
 
   if (error) {
-    grid.innerHTML = loadErrorHtml(error, `loadProducts('${category}', '${gridId}')`);
+    grid.innerHTML = loadErrorHtml(error, () => loadProducts(category, gridId));
     console.error('loadProducts error:', error);
     return;
   }
 
   renderProductCards(data, gridId);
 }
+
+// buttons in the product cards and the photo viewer (js/actions.js)
+onAction({
+  openLightbox: el => openLightbox(el.dataset.arg),
+  closeLightbox: () => closeLightbox(),
+  goToLightbox: el => goToLightbox(Number(el.dataset.arg)),
+  toggleProductMore: el => toggleProductMore(el),
+});

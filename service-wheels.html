@@ -95,6 +95,7 @@
 
     <div id="site-footer"></div>
 
+    <script src="js/actions.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/i18n.js"></script>
@@ -102,25 +103,6 @@
     <script src="js/supabase-config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/store-status.js"></script>
-    <script>
-        // page text in both languages; the Thai text is also written in the HTML above for search engines
-        const PAGE_TEXT = {"th":{"service_wheels_li0":"ล้อแม็กหลายแบบหลายขอบ เช่น LENSO และแบรนด์อื่นๆ","service_wheels_li1":"แนะนำขนาด ขอบ ออฟเซ็ต ให้เข้ากับรถ","service_wheels_li2":"เปลี่ยนล้อพร้อมยางทั้งชุด","service_wheels_li3":"ถ่วงล้อ และตั้งศูนย์หลังเปลี่ยนล้อ","service_wheels_li4":"จัดทรงรถ ยกสูง หรือโหลดเตี้ย ให้เข้ากับล้อ","service_wheels_q0":"เปลี่ยนล้อแม็กต้องเปลี่ยนยางด้วยไหม","service_wheels_a0":"ขึ้นอยู่กับขอบล้อ ถ้าขอบใหม่ใหญ่หรือเล็กกว่าเดิมต้องใช้ยางขนาดใหม่ ช่างจะช่วยดูให้","service_wheels_q1":"ล้อแบบไหนใส่กับรถได้","service_wheels_a1":"ช่างจะเช็คขนาดรู PCD ออฟเซ็ต และขอบที่เหมาะกับรถของคุณก่อนติดตั้ง","service_wheels_q2":"ดูล้อตัวอย่างได้ที่ไหน","service_wheels_a2":"ดูล้อในร้านได้ในหน้า \"ล้อแม็ก\" บนเว็บ หรือแวะมาดูของจริงที่ร้าน ถ.กาญจนาภิเษก บางใหญ่","svc_why0_t":"ช่างผู้ชำนาญ","svc_why0_d":"ติดตั้งและปรับตั้งโดยทีมช่างประสบการณ์","svc_why1_t":"ครบจบในร้านเดียว","svc_why1_d":"ล้อ ยาง โช้ค เบรก ศูนย์ล้อ ทำได้ที่เดียว","svc_why2_t":"แนะนำตรงๆ","svc_why2_d":"ช่วยเลือกให้เหมาะกับรถ การใช้งาน และงบ","svc_why3_t":"มีรับประกัน","svc_why3_d":"สินค้าที่เปลี่ยนกับร้าน มีปัญหายินดีรับผิดชอบ","service_wheels_title":"ร้านล้อแม็ก บางใหญ่ นนทบุรี","service_wheels_sub":"ล้อแม็กหลายรุ่นหลายขอบ พร้อมยางและติดตั้งในร้าน","service_wheels_h2":"เปลี่ยนล้อแม็กที่ BoyAutoTires","service_wheels_p1":"BoyAutoTires เป็นร้านล้อแม็กบนถนนกาญจนาภิเษก อำเภอบางใหญ่ จังหวัดนนทบุรี มีล้อแม็กหลายแบบ หลายขอบ ทั้งรถเก๋ง รถกระบะ SUV และรถไฟฟ้า","service_wheels_p2":"ช่างช่วยเลือกขนาด ขอบ และออฟเซ็ตให้ใส่กับรถได้พอดี พร้อมจับคู่ยาง ถ่วงล้อ และตั้งศูนย์ให้ครบในร้านเดียว","service_wheels_cta":"ดูล้อแม็กทั้งหมดในร้าน →","service_wheels_listTitle":"บริการล้อแม็กที่ร้าน"},"en":{"service_wheels_li0":"Many wheel styles and sizes, such as LENSO and other brands","service_wheels_li1":"Advice on size, diameter and offset for your car","service_wheels_li2":"Wheels and tires as a full set","service_wheels_li3":"Balancing and alignment after fitting","service_wheels_li4":"Lift or lowering setups to match your wheels","service_wheels_q0":"Do I need new tires with new wheels?","service_wheels_a0":"It depends on the wheel diameter. If it changes, you need a new tire size. We'll check it for you.","service_wheels_q1":"Which wheels fit my car?","service_wheels_a1":"We check the PCD, offset and diameter that fit your car before fitting.","service_wheels_q2":"Where can I see the wheels?","service_wheels_a2":"Browse the \"Alloy wheels\" page on this site, or see them in person at the shop on Kanchanaphisek Road, Bang Yai.","svc_why0_t":"Skilled technicians","svc_why0_d":"Fitted and adjusted by an experienced team","svc_why1_t":"All in one shop","svc_why1_d":"Wheels, tires, shocks, brakes and alignment in one place","svc_why2_t":"Honest advice","svc_why2_d":"We help you pick what suits your car, driving and budget","svc_why3_t":"Warranty","svc_why3_d":"Every part fitted here is covered; if anything goes wrong, we fix it","service_wheels_title":"Alloy wheel shop in Bang Yai, Nonthaburi","service_wheels_sub":"Many styles and sizes, with tires and fitting in the shop","service_wheels_h2":"Alloy wheels at BoyAutoTires","service_wheels_p1":"BoyAutoTires is an alloy wheel shop on Kanchanaphisek Road, Bang Yai, Nonthaburi, with many styles and sizes for sedans, pickups, SUVs and EVs.","service_wheels_p2":"We help you choose the right size, diameter and offset for your car, then match the tires, balance and align everything in one shop.","service_wheels_cta":"See all alloy wheels →","service_wheels_listTitle":"Wheel services"}};
-        Object.assign(translations.th, PAGE_TEXT.th);
-        Object.assign(translations.en, PAGE_TEXT.en);
-        const c = SITE_CONTACT;
-        const q = encodeURIComponent(c.mapQuery);
-        function renderVisit() {
-            document.title = t('service_wheels_title') + ' - BoyAutoTires';
-            document.getElementById('about-visit').innerHTML = `
-                <p><strong>${icon('pin')}${t('contact_location')}</strong><br>${c.address[getLang()] || c.address.th}</p>
-                <p><strong>${icon('clock')}${t('contact_hours')}</strong><br>${storeHoursText()}</p>
-                <div class="about-visit-btns">
-                    <a href="tel:${c.phoneTel}" class="contact-btn gold">${icon('phone')}<span>${c.phone}</span></a>
-                    <a href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener" class="contact-btn outline">${icon('pin')}<span>${t('contact_directions')}</span></a>
-                </div>`;
-        }
-        window.onLanguageChange = renderVisit;
-        document.addEventListener('DOMContentLoaded', renderVisit);
-    </script>
+    <script src="js/pages/service-wheels.js"></script>
 </body>
 </html>

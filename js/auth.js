@@ -30,3 +30,5 @@ async function staffLogout() {
 sb.auth.onAuthStateChange(() => initAuthUI());
 
 document.addEventListener('DOMContentLoaded', initAuthUI);
+
+onAction({ staffLogout: (el, e) => { e.preventDefault(); staffLogout(); } });

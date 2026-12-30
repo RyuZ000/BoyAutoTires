@@ -944,3 +944,6 @@ function setLanguage(lang) {
 
 applyTranslations(); // scripts sit at the end of <body>: fill the header in before the first paint
 document.addEventListener('DOMContentLoaded', applyTranslations);
+
+// language buttons (data-on-click, see js/actions.js)
+onAction({ setLanguage: el => setLanguage(el.dataset.arg) });

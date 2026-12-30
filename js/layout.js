@@ -118,8 +118,8 @@ function renderSiteHeader() {
         <nav class="main-nav">${navLinks}</nav>
         <div class="header-right">
           <div class="lang-switch">
-            <button class="lang-btn" data-lang="th" onclick="setLanguage('th')">TH</button>
-            <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn" data-lang="th" data-on-click="setLanguage" data-arg="th">TH</button>
+            <button class="lang-btn" data-lang="en" data-on-click="setLanguage" data-arg="en">EN</button>
           </div>
           <a href="${SITE_CONTACT.messenger}" target="_blank" rel="noopener" class="header-cta">${ICON_CHAT}<span data-i18n="cta_messenger">แชท Messenger</span></a>
         </div>
@@ -220,7 +220,7 @@ function renderSiteFooter() {
         <span class="staff-corner">
           <a id="staff-login-link" href="/admin" class="staff-btn"><span data-i18n="staff_login">Staff Login</span></a>
           <a id="staff-admin-link" href="/admin" class="staff-btn" style="display:none;"><span data-i18n="staff_admin">Admin Panel</span></a>
-          <a id="staff-logout-link" href="#" class="staff-btn" style="display:none;" data-i18n="staff_logout" onclick="staffLogout(); return false;">Log out</a>
+          <a id="staff-logout-link" href="#" class="staff-btn" style="display:none;" data-i18n="staff_logout" data-on-click="staffLogout">Log out</a>
         </span>
       </div>
     </footer>

@@ -51,6 +51,7 @@
 
     <div id="site-footer"></div>
 
+    <script src="js/actions.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/i18n.js"></script>
@@ -60,11 +61,6 @@
     <script src="js/search.js"></script>
     <script src="js/products.js"></script>
     <script src="js/posts.js"></script>
-    <script>
-        initPostsPage('blog');
-        document.getElementById('blog-social').innerHTML = SITE_SOCIAL.map(s =>
-            `<a href="${s.href}" target="_blank" rel="noopener" title="${s.title}"><img src="${s.img}" alt="${s.title}"></a>`
-        ).join('');
-    </script>
+    <script src="js/pages/blog.js"></script>
 </body>
 </html>

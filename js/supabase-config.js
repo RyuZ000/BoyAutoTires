@@ -57,11 +57,14 @@ function sbLoad(makeQuery, ms = 12000) {
 
 // Error text for a product/portfolio grid: message, a retry button, and the reason in
 // small print so a screenshot shows what went wrong.
-function loadErrorHtml(error, retryCall) {
+// retry = the function the button runs
+const loadRetries = [];
+onAction({ loadRetry: el => loadRetries[Number(el.dataset.arg)]() });
+function loadErrorHtml(error, retry) {
   const reason = String((error && error.message) || '').replace(/[<>&"]/g, '');
   return `<div class="products-status">
     <p>${t('products_error')}</p>
-    <button type="button" class="load-retry" onclick="${retryCall}">${t('load_retry')}</button>
+    <button type="button" class="load-retry" data-on-click="loadRetry" data-arg="${loadRetries.push(retry) - 1}">${t('load_retry')}</button>
     <small class="load-reason">${reason}</small>
   </div>`;
 }

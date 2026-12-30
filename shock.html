@@ -76,6 +76,7 @@
 
     <div id="site-footer"></div>
 
+    <script src="js/actions.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/i18n.js"></script>
@@ -84,21 +85,6 @@
     <script src="js/auth.js"></script>
     <script src="js/search.js"></script>
     <script src="js/products.js"></script>
-    <script>
-        // sidebar: vehicle type (products.vehicle_type) + price range (js/products.js)
-        const VEHICLE_TYPES = [
-            { value: 'pickup', key: 'vehicle_pickup' },
-            { value: 'sedan', key: 'vehicle_sedan' },
-            { value: 'ev', key: 'vehicle_ev' },
-        ];
-        document.addEventListener('DOMContentLoaded', () => initFilteredProductPage('shock', 'newest', {
-            getOptions: products => VEHICLE_TYPES.map(v => ({
-                value: v.value,
-                label: t(v.key),
-                count: products.filter(p => p.vehicle_type === v.value).length,
-            })),
-            matches: (p, value) => p.vehicle_type === value,
-        }));
-    </script>
+    <script src="js/pages/shock.js"></script>
 </body>
 </html>

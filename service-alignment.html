@@ -95,6 +95,7 @@
 
     <div id="site-footer"></div>
 
+    <script src="js/actions.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/i18n.js"></script>
@@ -102,25 +103,6 @@
     <script src="js/supabase-config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/store-status.js"></script>
-    <script>
-        // page text in both languages; the Thai text is also written in the HTML above for search engines
-        const PAGE_TEXT = {"th":{"service_alignment_li0":"รถกินซ้ายหรือกินขวา ต้องคอยประคองพวงมาลัย","service_alignment_li1":"พวงมาลัยไม่ตรงตอนรถวิ่งตรง","service_alignment_li2":"พวงมาลัยสั่นตอนขับเร็ว","service_alignment_li3":"ยางสึกไม่เท่ากัน สึกด้านในหรือด้านนอก","service_alignment_li4":"หลังเปลี่ยนยาง เปลี่ยนล้อ หรือเปลี่ยนช่วงล่าง","service_alignment_q0":"ตั้งศูนย์กับถ่วงล้อต่างกันยังไง","service_alignment_a0":"ตั้งศูนย์คือปรับมุมล้อให้รถวิ่งตรงและยางสึกเท่ากัน ถ่วงล้อคือปรับน้ำหนักล้อให้สมดุล ช่วยลดอาการพวงมาลัยสั่น","service_alignment_q1":"ควรตั้งศูนย์บ่อยแค่ไหน","service_alignment_a1":"ควรตั้งทุกครั้งที่เปลี่ยนยางหรือช่วงล่าง หรือเมื่อรถเริ่มกินซ้ายขวา แวะให้ช่างเช็คที่ร้านได้","service_alignment_q2":"ต้องจองคิวไหม","service_alignment_a2":"เข้ามาที่ร้านได้เลย หรือโทรสอบถามคิวก่อนที่ 081-160-0060","svc_why0_t":"ช่างผู้ชำนาญ","svc_why0_d":"ติดตั้งและปรับตั้งโดยทีมช่างประสบการณ์","svc_why1_t":"ครบจบในร้านเดียว","svc_why1_d":"ล้อ ยาง โช้ค เบรก ศูนย์ล้อ ทำได้ที่เดียว","svc_why2_t":"แนะนำตรงๆ","svc_why2_d":"ช่วยเลือกให้เหมาะกับรถ การใช้งาน และงบ","svc_why3_t":"มีรับประกัน","svc_why3_d":"สินค้าที่เปลี่ยนกับร้าน มีปัญหายินดีรับผิดชอบ","service_alignment_title":"ตั้งศูนย์ ถ่วงล้อ บางใหญ่ นนทบุรี","service_alignment_sub":"รถกินซ้าย กินขวา พวงมาลัยสั่น ยางสึกไม่เท่ากัน แวะมาเช็คได้","service_alignment_h2":"ตั้งศูนย์ ถ่วงล้อ ที่ BoyAutoTires","service_alignment_p1":"ถ้ารถดึงไปทางซ้ายหรือขวา พวงมาลัยไม่ตรง พวงมาลัยสั่นตอนขับเร็ว หรือยางสึกด้านเดียว อาจถึงเวลาตั้งศูนย์และถ่วงล้อ ร้าน BoyAutoTires ถ.กาญจนาภิเษก บางใหญ่ รับตั้งศูนย์และถ่วงล้อรถทุกประเภท","service_alignment_p2":"ควรตั้งศูนย์ทุกครั้งที่เปลี่ยนยาง เปลี่ยนช่วงล่าง หรือรถเคยตกหลุมแรงๆ จะช่วยให้ยางใช้ได้นานขึ้นและขับได้ปลอดภัยขึ้น","service_alignment_cta":"ดูยางในร้าน →","service_alignment_listTitle":"อาการที่ควรมาตั้งศูนย์ ถ่วงล้อ"},"en":{"service_alignment_li0":"The car pulls left or right","service_alignment_li1":"The steering wheel is off-center when driving straight","service_alignment_li2":"The steering wheel shakes at speed","service_alignment_li3":"Uneven tire wear on the inner or outer edge","service_alignment_li4":"After new tires, new wheels or new suspension parts","service_alignment_q0":"What is the difference between alignment and balancing?","service_alignment_a0":"Alignment sets the wheel angles so the car drives straight and tires wear evenly. Balancing evens out the wheel's weight to stop the steering wheel shaking.","service_alignment_q1":"How often should I get an alignment?","service_alignment_a1":"Every time you change tires or suspension parts, or when the car starts to pull. We can check it for you at the shop.","service_alignment_q2":"Do I need to book?","service_alignment_a2":"Just come in, or call 081-160-0060 first to check the queue.","svc_why0_t":"Skilled technicians","svc_why0_d":"Fitted and adjusted by an experienced team","svc_why1_t":"All in one shop","svc_why1_d":"Wheels, tires, shocks, brakes and alignment in one place","svc_why2_t":"Honest advice","svc_why2_d":"We help you pick what suits your car, driving and budget","svc_why3_t":"Warranty","svc_why3_d":"Every part fitted here is covered; if anything goes wrong, we fix it","service_alignment_title":"Wheel alignment & balancing in Bang Yai, Nonthaburi","service_alignment_sub":"Car pulls to one side, shaky steering wheel or uneven tire wear? Come in for a check","service_alignment_h2":"Alignment and balancing at BoyAutoTires","service_alignment_p1":"If your car pulls left or right, the steering wheel is off-center, it shakes at speed, or the tires wear on one side, it may be time for an alignment and wheel balancing. BoyAutoTires on Kanchanaphisek Road, Bang Yai, aligns and balances every kind of car.","service_alignment_p2":"Align your wheels whenever you change tires or suspension parts, or after hitting a big pothole. Your tires last longer and the car is safer to drive.","service_alignment_cta":"See tires in stock →","service_alignment_listTitle":"Signs you need an alignment or balancing"}};
-        Object.assign(translations.th, PAGE_TEXT.th);
-        Object.assign(translations.en, PAGE_TEXT.en);
-        const c = SITE_CONTACT;
-        const q = encodeURIComponent(c.mapQuery);
-        function renderVisit() {
-            document.title = t('service_alignment_title') + ' - BoyAutoTires';
-            document.getElementById('about-visit').innerHTML = `
-                <p><strong>${icon('pin')}${t('contact_location')}</strong><br>${c.address[getLang()] || c.address.th}</p>
-                <p><strong>${icon('clock')}${t('contact_hours')}</strong><br>${storeHoursText()}</p>
-                <div class="about-visit-btns">
-                    <a href="tel:${c.phoneTel}" class="contact-btn gold">${icon('phone')}<span>${c.phone}</span></a>
-                    <a href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener" class="contact-btn outline">${icon('pin')}<span>${t('contact_directions')}</span></a>
-                </div>`;
-        }
-        window.onLanguageChange = renderVisit;
-        document.addEventListener('DOMContentLoaded', renderVisit);
-    </script>
+    <script src="js/pages/service-alignment.js"></script>
 </body>
 </html>

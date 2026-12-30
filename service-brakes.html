@@ -95,6 +95,7 @@
 
     <div id="site-footer"></div>
 
+    <script src="js/actions.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/i18n.js"></script>
@@ -102,25 +103,6 @@
     <script src="js/supabase-config.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/store-status.js"></script>
-    <script>
-        // page text in both languages; the Thai text is also written in the HTML above for search engines
-        const PAGE_TEXT = {"th":{"service_brakes_li0":"อัปเกรดคาลิปเปอร์ (ปั๊มเบรก) แต่ง","service_brakes_li1":"ชุดเบรกใหญ่ (Big Brake Kit)","service_brakes_li2":"จานเบรกขยาย ใช้กับปั๊มเดิม เช่น RUNSTOP","service_brakes_li3":"เลือกชุดเบรกให้เข้ากับขอบล้อแม็ก","service_brakes_li4":"ติดตั้งพร้อมเปลี่ยนล้อแม็กในครั้งเดียว","service_brakes_q0":"อัปเกรดชุดเบรกต้องเปลี่ยนล้อด้วยไหม","service_brakes_a0":"ขึ้นอยู่กับขนาดชุดเบรก ชุดเบรกใหญ่บางรุ่นต้องใช้ขอบล้อใหญ่ขึ้นหรือล้อที่ก้านหลบคาลิปเปอร์ได้ ช่างจะเช็คให้ก่อนติดตั้ง","service_brakes_q1":"จานเบรกขยายกับชุดเบรกใหญ่ต่างกันยังไง","service_brakes_a1":"จานเบรกขยายใช้กับปั๊มเบรกเดิม ช่วยให้เบรกดีขึ้นแบบประหยัด ส่วนชุดเบรกใหญ่เปลี่ยนทั้งคาลิปเปอร์และจาน ได้ทั้งแรงเบรกและความสวย","service_brakes_q2":"ใส่กับรถรุ่นไหนได้บ้าง","service_brakes_a2":"มีหลายรุ่นหลายขนาด ทักมาบอกรุ่นรถและขอบล้อ หรือโทร 081-160-0060 ช่างจะแนะนำชุดที่ใส่ได้","svc_why0_t":"ช่างผู้ชำนาญ","svc_why0_d":"ติดตั้งและปรับตั้งโดยทีมช่างประสบการณ์","svc_why1_t":"ครบจบในร้านเดียว","svc_why1_d":"ล้อ ยาง โช้ค เบรก ศูนย์ล้อ ทำได้ที่เดียว","svc_why2_t":"แนะนำตรงๆ","svc_why2_d":"ช่วยเลือกให้เหมาะกับรถ การใช้งาน และงบ","svc_why3_t":"มีรับประกัน","svc_why3_d":"สินค้าที่เปลี่ยนกับร้าน มีปัญหายินดีรับผิดชอบ","service_brakes_title":"อัปเกรดชุดเบรก คาลิปเปอร์ บางใหญ่ นนทบุรี","service_brakes_sub":"คาลิปเปอร์ ชุดเบรกใหญ่ จานเบรกขยาย แต่งเบรกให้เข้ากับรถและล้อ","service_brakes_h2":"อัปเกรดเบรกที่ BoyAutoTires","service_brakes_p1":"อยากให้รถเบรกหนึบขึ้น หยุดได้มั่นใจขึ้น หรืออยากให้หลังล้อแม็กดูสวยดุขึ้น ร้าน BoyAutoTires ถ.กาญจนาภิเษก บางใหญ่ รับอัปเกรดชุดเบรก คาลิปเปอร์ และจานเบรกขยาย","service_brakes_p2":"ช่างช่วยเลือกชุดเบรกให้เข้ากับรุ่นรถ ขนาดขอบล้อ และการใช้งาน แล้วติดตั้งให้ครบในร้าน ทำพร้อมเปลี่ยนล้อแม็กได้เลย","service_brakes_cta":"ดูชุดเบรกในร้าน →","service_brakes_listTitle":"งานเบรกที่ร้านทำ"},"en":{"service_brakes_li0":"Upgraded (aftermarket) calipers","service_brakes_li1":"Big brake kits","service_brakes_li2":"Enlarged discs that keep the stock caliper, such as RUNSTOP","service_brakes_li3":"Brake kits matched to your wheel size","service_brakes_li4":"Fitted together with new alloy wheels in one visit","service_brakes_q0":"Do I need new wheels for a brake upgrade?","service_brakes_a0":"It depends on the kit. Some big brake kits need a larger wheel or spokes that clear the caliper. We check before fitting.","service_brakes_q1":"What is the difference between enlarged discs and a big brake kit?","service_brakes_a1":"Enlarged discs keep your stock caliper and improve braking for less money. A big brake kit replaces both calipers and discs for more stopping power and a better look.","service_brakes_q2":"Which cars can you fit?","service_brakes_a2":"Many models and sizes. Message us your car model and wheel size, or call 081-160-0060, and we will recommend a kit that fits.","svc_why0_t":"Skilled technicians","svc_why0_d":"Fitted and adjusted by an experienced team","svc_why1_t":"All in one shop","svc_why1_d":"Wheels, tires, shocks, brakes and alignment in one place","svc_why2_t":"Honest advice","svc_why2_d":"We help you pick what suits your car, driving and budget","svc_why3_t":"Warranty","svc_why3_d":"Every part fitted here is covered; if anything goes wrong, we fix it","service_brakes_title":"Brake upgrades & calipers in Bang Yai, Nonthaburi","service_brakes_sub":"Calipers, big brake kits and enlarged discs, matched to your car and wheels","service_brakes_h2":"Brake upgrades at BoyAutoTires","service_brakes_p1":"Want sharper, more confident stopping, or a bolder look behind your alloy wheels? BoyAutoTires on Kanchanaphisek Road, Bang Yai, upgrades brake kits, calipers and enlarged brake discs.","service_brakes_p2":"We help you choose a kit that suits your car model, wheel size and driving, then fit it in the shop. It can go on at the same time as new alloy wheels.","service_brakes_cta":"See brake kits in stock →","service_brakes_listTitle":"Brake work we do"}};
-        Object.assign(translations.th, PAGE_TEXT.th);
-        Object.assign(translations.en, PAGE_TEXT.en);
-        const c = SITE_CONTACT;
-        const q = encodeURIComponent(c.mapQuery);
-        function renderVisit() {
-            document.title = t('service_brakes_title') + ' - BoyAutoTires';
-            document.getElementById('about-visit').innerHTML = `
-                <p><strong>${icon('pin')}${t('contact_location')}</strong><br>${c.address[getLang()] || c.address.th}</p>
-                <p><strong>${icon('clock')}${t('contact_hours')}</strong><br>${storeHoursText()}</p>
-                <div class="about-visit-btns">
-                    <a href="tel:${c.phoneTel}" class="contact-btn gold">${icon('phone')}<span>${c.phone}</span></a>
-                    <a href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener" class="contact-btn outline">${icon('pin')}<span>${t('contact_directions')}</span></a>
-                </div>`;
-        }
-        window.onLanguageChange = renderVisit;
-        document.addEventListener('DOMContentLoaded', renderVisit);
-    </script>
+    <script src="js/pages/service-brakes.js"></script>
 </body>
 </html>

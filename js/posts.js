@@ -50,7 +50,7 @@ function blogArticleHtml(p) {
       <a class="blog-back" href="/blog">${t('blog_back')}</a>
       <article class="blog-article">
         ${images.length ? `
-        <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
+        <button type="button" class="post-cover" data-on-click="openLightbox" data-arg="${p.id}">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(postTitle(p))}">
           ${coverHintHtml(images.length)}
         </button>` : ''}
@@ -101,7 +101,7 @@ function initPostsPage(type) {
       return `
       <article class="post-card">
         ${images.length ? `
-        <button type="button" class="post-cover" onclick="openLightbox('${p.id}')">
+        <button type="button" class="post-cover" data-on-click="openLightbox" data-arg="${p.id}">
           <img src="${escapeHtml(cdnMedia(images[0]))}" alt="${escapeHtml(postTitle(p))}" loading="lazy">
           ${coverHintHtml(images.length, 'bottom')}
         </button>` : ''}
