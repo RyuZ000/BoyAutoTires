@@ -16,10 +16,12 @@
 # - Content-Security-Policy (blocking since 2026-12-25): the only places this site may load code,
 #   photos and data from. A new outside service (map, chat, analytics, video embed) will NOT work
 #   until its address is added to the list below.
+# - code written inside a page (<script>...</script>, onclick="...") does NOT run (since 2026-12-30):
+#   put it in js/pages/ and use data-on-click (js/actions.js). worker.js adds a one-time code (nonce)
+#   to script-src on every page so Cloudflare's own bot check, which it inserts by itself, still runs.
 /*
   X-Frame-Options: SAMEORIGIN
-  Content-Security-Policy: frame-ancestors 'self'; default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://cloudflareinsights.com https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'
-  Content-Security-Policy-Report-Only: frame-ancestors 'self'; default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://cloudflareinsights.com https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: frame-ancestors 'self'; default-src 'self'; script-src 'self' https://static.cloudflareinsights.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://bseywzhzmeiqwpdpdfei.supabase.co; media-src 'self' blob: https://bseywzhzmeiqwpdpdfei.supabase.co; connect-src 'self' https://cloudflareinsights.com https://bseywzhzmeiqwpdpdfei.supabase.co wss://bseywzhzmeiqwpdpdfei.supabase.co; frame-src 'self' https://www.google.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

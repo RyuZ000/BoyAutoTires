@@ -9,22 +9,42 @@ const SUPABASE_ANON_KEY = "sb_publishable_bqtnkrjt0Do78-7k06NY5Q_NPiaJ8Em";
 
 import { DurableObject } from 'cloudflare:workers';
 
+// Pages worker.js changes nothing on except the security header (withNonce). Same list as
+// run_worker_first in wrangler.jsonc: a new page must be added in both places.
+const PLAIN_PAGES = ['/', '/admin', '/quote', '/about', '/contact', '/privacy', '/service-tires', '/service-wheels', '/service-brakes', '/service-alignment', '/service-suspension'];
+
+async function route(request, env, ctx) {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/translate') return translate(request, env);
+  if (url.pathname === '/api/online') return online(request, env, url);
+  if (url.pathname.startsWith('/img/') && SMALL_RE.test(url.pathname)) return smallImage(request, env, url, ctx);
+  if (url.pathname.startsWith('/img/')) return cachedImage(request, url, ctx);
+  if (url.pathname === '/blog') return url.searchParams.get('a') ? blogArticle(request, env, url) : blogList(request, env, url);
+  if (CATEGORY_BY_PATH[url.pathname]) return url.searchParams.get('p') ? productPage(request, env, url) : productList(request, env, url);
+  if (url.pathname === '/portfolio') return portfolioPage(request, env, url);
+  if (url.pathname === '/promotions') return promoPage(request, env, url);
+  if (url.pathname === '/sitemap.xml') return sitemap(request, env, url);
+  if (PLAIN_PAGES.includes(url.pathname)) return pageFor(request, env, url);
+  return env.ASSETS.fetch(request);
+}
+
+// The security rule in _headers lets no code inside a page run. Cloudflare inserts its own bot
+// check into every page; it reads this one-time code from the header and puts it on that script.
+function withNonce(res) {
+  const csp = res.headers.get('Content-Security-Policy');
+  if (!csp || !(res.headers.get('Content-Type') || '').includes('text/html')) return res;
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const out = new Response(res.body, res);
+  out.headers.set('Content-Security-Policy', csp.replace("script-src 'self'", `script-src 'self' 'nonce-${nonce}'`));
+  return out;
+}
+
 export default {
   // pages and files are answered by the assets layer first; anything else (e.g. a
   // missing page) falls through to here and gets the assets' normal 404.
   // /img/*, /blog, the product pages and /sitemap.xml come here first (wrangler.jsonc "run_worker_first").
-  fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (url.pathname === '/api/translate') return translate(request, env);
-    if (url.pathname === '/api/online') return online(request, env, url);
-    if (url.pathname.startsWith('/img/') && SMALL_RE.test(url.pathname)) return smallImage(request, env, url, ctx);
-    if (url.pathname.startsWith('/img/')) return cachedImage(request, url, ctx);
-    if (url.pathname === '/blog') return url.searchParams.get('a') ? blogArticle(request, env, url) : blogList(request, env, url);
-    if (CATEGORY_BY_PATH[url.pathname]) return url.searchParams.get('p') ? productPage(request, env, url) : productList(request, env, url);
-    if (url.pathname === '/portfolio') return portfolioPage(request, env, url);
-    if (url.pathname === '/promotions') return promoPage(request, env, url);
-    if (url.pathname === '/sitemap.xml') return sitemap(request, env, url);
-    return env.ASSETS.fetch(request);
+  async fetch(request, env, ctx) {
+    return withNonce(await route(request, env, ctx));
   },
 
   async scheduled(event, env, ctx) {
